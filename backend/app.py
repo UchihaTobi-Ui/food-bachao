@@ -703,7 +703,7 @@ def get_predictions():
     return {
         "history": rows,
         "model_info": {
-            "algorithm": "Scikit-Learn RandomForestRegressor (120 trees)",
+            "algorithm": "NumPy RandomForestRegressor (60 CART trees)",
             "mae_meals": forecast_engine.mae,
             "r2_score": forecast_engine.r2,
             "training_samples": 360,

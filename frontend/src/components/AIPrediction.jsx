@@ -283,7 +283,7 @@ export default function AIPrediction({
                 Adjust Forecast Parameters & Click Generate
               </h3>
               <p className="mt-1 max-w-md text-xs text-slate-500">
-                Our Scikit-learn RandomForest model trained on 360 institutional meal logs
+                Our RandomForest model trained on 360 institutional meal logs
                 calculates predicted meals, recommended preparation kg, and avoided over-prep.
               </p>
             </div>
