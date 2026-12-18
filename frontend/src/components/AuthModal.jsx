@@ -21,6 +21,12 @@ export default function AuthModal({
   const [busy, setBusy] = useState(false);
   const [gisMsg, setGisMsg] = useState("");
   const googleBtnRef = useRef(null);
+  const personaRef = useRef(userPersona);
+  const initializedClientRef = useRef("");
+
+  useEffect(() => {
+    personaRef.current = userPersona;
+  }, [userPersona]);
 
   useEffect(() => {
     if (open) {
@@ -45,21 +51,24 @@ export default function AuthModal({
 
     const renderButton = () => {
       if (!window.google?.accounts?.id || !googleBtnRef.current) return;
-      window.google.accounts.id.initialize({
-        client_id: clientId,
-        callback: async (resp) => {
-          setError("");
-          setBusy(true);
-          try {
-            await onGoogleCredential(resp.credential, userPersona);
-            onClose();
-          } catch (err) {
-            setError(err.message);
-          } finally {
-            setBusy(false);
-          }
-        },
-      });
+      if (initializedClientRef.current !== clientId) {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: async (resp) => {
+            setError("");
+            setBusy(true);
+            try {
+              await onGoogleCredential(resp.credential, personaRef.current);
+              onClose();
+            } catch (err) {
+              setError(err.message);
+            } finally {
+              setBusy(false);
+            }
+          },
+        });
+        initializedClientRef.current = clientId;
+      }
       googleBtnRef.current.innerHTML = "";
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: "outline",
@@ -87,7 +96,7 @@ export default function AuthModal({
         );
       document.head.appendChild(script);
     }
-  }, [open, session?.googleClientId, userPersona]);
+  }, [open, session?.googleClientId]);
 
   if (!open) return null;
 
