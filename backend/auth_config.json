@@ -1,0 +1,18 @@
+{
+  "session_secret": "",
+  "admin_pass_hash": null,
+  "admin_emails": [
+    "bhaskar29intern@gmail.com"
+  ],
+  "google_client_id": "941771546931-s3ggv2dhovv4hvfomdujskstuvscv2bh.apps.googleusercontent.com",
+  "require_user_login": false,
+  "allow_guest_access": true,
+  "default_provider": "gemini",
+  "default_model": "gemini-2.5-flash",
+  "api_keys": {
+    "gemini": "",
+    "groq": "",
+    "openrouter": ""
+  },
+  "usage_log": []
+}

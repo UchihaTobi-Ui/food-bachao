@@ -1,0 +1,569 @@
+import { useCallback, useEffect, useState } from "react";
+import { api } from "./api";
+import AdminConsoleModal from "./components/AdminConsoleModal";
+import AdminDashboard from "./components/AdminDashboard";
+import AIPrediction from "./components/AIPrediction";
+import AnalyticsImpact from "./components/AnalyticsImpact";
+import AuthModal from "./components/AuthModal";
+import InventoryManager from "./components/InventoryManager";
+import KitchenDashboard from "./components/KitchenDashboard";
+import LandingPage from "./components/LandingPage";
+import NGOMatching from "./components/NGOMatching";
+import SavedReportsModal from "./components/SavedReportsModal";
+import ScenarioWalkthrough from "./components/ScenarioWalkthrough";
+import Sidebar from "./components/Sidebar";
+import SurplusVerification from "./components/SurplusVerification";
+import TopAuthBar from "./components/TopAuthBar";
+import UserPortal from "./components/UserPortal";
+
+export default function App() {
+  const [viewMode, setViewMode] = useState("landing"); // "landing" | "admin" | "user"
+  const [role, setRole] = useState("admin");
+  const [activeTab, setActiveTab] = useState("dashboard");
+
+  const [session, setSession] = useState(null);
+  const [savedReports, setSavedReports] = useState([]);
+  const [theme, setTheme] = useState("light");
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalTab, setAuthModalTab] = useState("user");
+  const [adminConsoleOpen, setAdminConsoleOpen] = useState(false);
+  const [savedModalOpen, setSavedModalOpen] = useState(false);
+
+  const [dashboard, setDashboard] = useState(null);
+  const [institutions, setInstitutions] = useState([]);
+  const [ngos, setNGOs] = useState([]);
+  const [inventory, setInventory] = useState([]);
+  const [productionLogs, setProductionLogs] = useState([]);
+  const [predictionData, setPredictionData] = useState(null);
+  const [surplusBatches, setSurplusBatches] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
+
+  const [scenarioOpen, setScenarioOpen] = useState(false);
+  const [scenarioStep, setScenarioStep] = useState(0);
+  const [scenarioBatchId, setScenarioBatchId] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  const notify = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 4500);
+  };
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
+
+  const refreshAll = useCallback(async () => {
+    try {
+      const [sess, reps, dash, insts, ngoList, inv, prod, preds, surp, anal] =
+        await Promise.all([
+          api.getSession(),
+          api.getReports(),
+          api.getDashboard(),
+          api.getInstitutions(),
+          api.getNGOs(),
+          api.getInventory(),
+          api.getProduction(),
+          api.getPredictions(),
+          api.getSurplus(),
+          api.getAnalytics(),
+        ]);
+      setSession(sess);
+      setSavedReports(reps);
+      setDashboard(dash);
+      setInstitutions(insts);
+      setNGOs(ngoList);
+      setInventory(inv);
+      setProductionLogs(prod);
+      setPredictionData(preds);
+      setSurplusBatches(surp);
+      setAnalytics(anal);
+    } catch (err) {
+      console.error("Failed to fetch ecosystem state:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshAll();
+  }, [refreshAll]);
+
+  const openSignIn = (defaultTab = "user") => {
+    setAuthModalTab(defaultTab);
+    setAuthModalOpen(true);
+  };
+
+  const handleAuthSuccess = async (newSess) => {
+    setSession(newSess);
+    await refreshAll();
+    if (newSess?.user?.role === "admin") {
+      setRole("admin");
+      setViewMode("admin");
+      setActiveTab("dashboard");
+      notify(`Signed in as Admin (${newSess.user.name})`);
+    } else if (newSess?.user) {
+      setRole("user");
+      setViewMode("user");
+      notify(`Signed in as User (${newSess.user.name})`);
+    }
+  };
+
+  const handleUserLogin = async (payload) => {
+    const sess = await api.userLogin(payload);
+    await handleAuthSuccess(sess);
+  };
+
+  const handleAdminSetup = async (payload) => {
+    const sess = await api.adminSetup(payload);
+    await handleAuthSuccess(sess);
+  };
+
+  const handleAdminLogin = async (payload) => {
+    const sess = await api.adminLogin(payload);
+    await handleAuthSuccess(sess);
+  };
+
+  const handleGoogleCredential = async (credential, persona) => {
+    const sess = await api.googleLogin({ credential, persona });
+    await handleAuthSuccess(sess);
+  };
+
+  const handleLogout = async () => {
+    const sess = await api.logout();
+    setSession(sess);
+    setAdminConsoleOpen(false);
+    setViewMode("landing");
+    notify("Signed out");
+  };
+
+  const handleLaunch = (targetUi, targetTab, openScenario = false) => {
+    const loggedInRole = session?.user?.role;
+    if (loggedInRole === "user" && targetUi === "admin") {
+      // Standard signed-in users remain in User UI unless they sign in as Admin
+      setViewMode("user");
+      openSignIn("admin");
+      notify("Sign in as Admin to access the Admin Governance UI");
+      return;
+    }
+    if (targetUi === "user") {
+      setRole("user");
+      setViewMode("user");
+    } else {
+      setRole("admin");
+      setActiveTab(targetTab || "dashboard");
+      setViewMode("admin");
+      if (openScenario) {
+        setScenarioOpen(true);
+        setScenarioStep(0);
+      }
+    }
+  };
+
+  const withAuthErrorHandling = async (fn) => {
+    try {
+      return await fn();
+    } catch (err) {
+      notify(err.message);
+      if (err.message.toLowerCase().includes("sign in")) {
+        openSignIn("user");
+      }
+      throw err;
+    }
+  };
+
+  const handleCreateProduction = (payload) =>
+    withAuthErrorHandling(async () => {
+      const res = await api.createProduction(payload);
+      await refreshAll();
+      notify(`Production batch logged (${res.production_id})`);
+      return res;
+    });
+
+  const handleRunPredict = (payload) =>
+    withAuthErrorHandling(async () => {
+      const res = await api.predictDemand(payload);
+      await refreshAll();
+      notify(`AI Forecast: ${res.predicted_meals} meals (${res.waste_avoided_kg} kg saved)`);
+      return res;
+    });
+
+  const handleVerifySurplus = (id, payload) =>
+    withAuthErrorHandling(async () => {
+      const res = await api.verifySurplus(id, payload);
+      await refreshAll();
+      notify(`${id} updated: ${res.safety_status}`);
+      return res;
+    });
+
+  const handleAssignNGO = (batchId, ngoId) =>
+    withAuthErrorHandling(async () => {
+      await api.assignNGO(batchId, ngoId);
+      await refreshAll();
+      notify(`Matched ${batchId} & notified NGO partner`);
+    });
+
+  const handleUpdateStatus = (batchId, status) =>
+    withAuthErrorHandling(async () => {
+      await api.updateSurplusStatus(batchId, status);
+      await refreshAll();
+      notify(`${batchId} status → ${status}`);
+    });
+
+  const handleUpdateStock = (id, delta) =>
+    withAuthErrorHandling(async () => {
+      await api.updateInventory(id, delta);
+      await refreshAll();
+      notify("Inventory stock updated");
+    });
+
+  const handleAddStock = (payload) =>
+    withAuthErrorHandling(async () => {
+      await api.addInventory(payload);
+      await refreshAll();
+      notify("New ingredient added to inventory");
+    });
+
+  const handleSaveSnapshot = () =>
+    withAuthErrorHandling(async () => {
+      if (!dashboard?.kpis) return;
+      const rep = await api.saveReport({
+        title: `Food Bachao Impact Snapshot (${new Date().toLocaleTimeString()})`,
+        summary: dashboard.kpis,
+      });
+      await refreshAll();
+      notify(`Saved snapshot ${rep.id}`);
+    });
+
+  const handleDeleteReport = async (id) => {
+    await api.deleteReport(id);
+    await refreshAll();
+    notify(`Deleted snapshot ${id}`);
+  };
+
+  const handleResetDemo = async () => {
+    await api.resetDemo();
+    setScenarioBatchId(null);
+    setScenarioStep(0);
+    await refreshAll();
+    notify("Demo database reset to clean SciX initial state");
+  };
+
+  const handleRunAutoStep = async (stepNum) => {
+    setBusy(true);
+    try {
+      if (stepNum === 1 || stepNum === 2) {
+        setActiveTab("predict");
+        const pred = await handleRunPredict({
+          institution_id: "TMSL-CANTEEN",
+          day_of_week: "Monday",
+          meal_slot: "Lunch",
+          expected_attendance: 520,
+          special_event: false,
+          weather_rain: false,
+          prev_consumption_ratio: 0.94,
+        });
+        notify(`Step ${stepNum}: AI predicted ${pred.predicted_meals} meals (${pred.waste_avoided_kg} kg avoided)`);
+        setScenarioStep(stepNum === 1 ? 1 : 2);
+      } else if (stepNum === 3 || stepNum === 4) {
+        setActiveTab(stepNum === 3 ? "kitchen" : "surplus");
+        let targetId = scenarioBatchId;
+        if (!targetId) {
+          const prod = await handleCreateProduction({
+            institution_id: "TMSL-CANTEEN",
+            food_item: "Demo Batch: Steamed Rice, Dal & Paneer Curry",
+            meal_slot: "Lunch",
+            food_type: "Cooked Meals",
+            prepared_kg: 210,
+            expected_meals: 500,
+            meals_served: 455,
+            consumed_kg: 192,
+            holding_temp_c: 65.0,
+          });
+          targetId = prod.surplus_batch_id;
+          setScenarioBatchId(targetId);
+        }
+        notify(`Step ${stepNum}: Surplus batch ${targetId} detected & queued for FSSAI verification`);
+        setScenarioStep(stepNum === 3 ? 3 : 4);
+      } else if (stepNum === 5) {
+        setActiveTab("surplus");
+        const target =
+          scenarioBatchId ||
+          surplusBatches.find((b) => b.safety_status === "Pending Verification")?.id;
+        if (target) {
+          setScenarioBatchId(target);
+          await handleVerifySurplus(target, {
+            temp_ok: true,
+            time_ok: true,
+            sensory_ok: true,
+            packaging_ok: true,
+            holding_temp_c: 64.5,
+            verifier_name: "Soham Gupta (FSSAI Lead)",
+            decision: "approve",
+            notes: "Verified safe in live hackathon demo",
+          });
+        }
+        setScenarioStep(5);
+      } else if (stepNum === 6) {
+        setActiveTab("ngos");
+        const target =
+          scenarioBatchId ||
+          surplusBatches.find((b) => b.redistribution_status === "Available")?.id;
+        if (target) {
+          setScenarioBatchId(target);
+          const matches = await api.getSurplusMatches(target);
+          if (matches.length > 0) {
+            await handleAssignNGO(target, matches[0].ngo_id);
+          }
+        }
+        setScenarioStep(6);
+      } else if (stepNum === 7) {
+        setActiveTab("ngos");
+        const target =
+          scenarioBatchId ||
+          surplusBatches.find((b) =>
+            ["Matched", "Accepted", "Pickup Assigned", "Collected"].includes(
+              b.redistribution_status
+            )
+          )?.id;
+        if (target) {
+          await handleUpdateStatus(target, "Delivered");
+        }
+        setScenarioStep(7);
+      } else if (stepNum === 8) {
+        setActiveTab("dashboard");
+        await refreshAll();
+        notify("Step 8: Impact KPIs & Beneficiaries updated live!");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const counts = {
+    inventoryAlert: inventory.filter((i) => i.status !== "Healthy").length,
+    pendingVerify: surplusBatches.filter((b) => b.safety_status === "Pending Verification")
+      .length,
+    activeDonations: surplusBatches.filter((b) =>
+      ["Available", "Matched", "Accepted", "Pickup Assigned", "Collected"].includes(
+        b.redistribution_status
+      )
+    ).length,
+  };
+
+  const sharedModals = (
+    <>
+      <AuthModal
+        open={authModalOpen}
+        initialTab={authModalTab}
+        session={session}
+        onClose={() => setAuthModalOpen(false)}
+        onUserLogin={handleUserLogin}
+        onAdminSetup={handleAdminSetup}
+        onAdminLogin={handleAdminLogin}
+        onGoogleCredential={handleGoogleCredential}
+      />
+      <AdminConsoleModal
+        open={adminConsoleOpen}
+        onClose={() => setAdminConsoleOpen(false)}
+        onSaved={(newSess) => {
+          setSession(newSess);
+          refreshAll();
+        }}
+      />
+      <SavedReportsModal
+        open={savedModalOpen}
+        reports={savedReports}
+        onClose={() => setSavedModalOpen(false)}
+        onDelete={handleDeleteReport}
+      />
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl border border-emerald-500/30 bg-forest-950 px-4 py-3 text-xs font-semibold text-emerald-200 shadow-xl">
+          {toast}
+        </div>
+      )}
+    </>
+  );
+
+  if (viewMode === "landing") {
+    return (
+      <>
+        <LandingPage
+          onLaunchPlatform={handleLaunch}
+          liveKpis={dashboard?.kpis}
+          session={session}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+          savedCount={savedReports.length}
+          onOpenSaved={() => setSavedModalOpen(true)}
+          onOpenSignIn={openSignIn}
+          onOpenAdminConsole={() => setAdminConsoleOpen(true)}
+          onLogout={handleLogout}
+        />
+        {sharedModals}
+      </>
+    );
+  }
+
+  // Distinct Streamlined UI for Users (Kitchen Staff & NGO Partners)
+  if (viewMode === "user") {
+    return (
+      <div className="min-h-screen bg-[#f6faf7] dark:bg-slate-950">
+        <TopAuthBar
+          session={session}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+          savedCount={savedReports.length}
+          onOpenSaved={() => setSavedModalOpen(true)}
+          onOpenSignIn={openSignIn}
+          onOpenAdminConsole={() => setAdminConsoleOpen(true)}
+          onLogout={handleLogout}
+          onGoHome={() => setViewMode("landing")}
+          uiLabel="User Portal UI"
+        />
+        <UserPortal
+          session={session}
+          dashboard={dashboard}
+          institutions={institutions}
+          ngos={ngos}
+          inventory={inventory}
+          productionLogs={productionLogs}
+          predictionData={predictionData}
+          surplusBatches={surplusBatches}
+          onCreateProduction={handleCreateProduction}
+          onRunPredict={handleRunPredict}
+          onVerifySurplus={handleVerifySurplus}
+          onFetchMatches={(id) => api.getSurplusMatches(id)}
+          onAssignNGO={handleAssignNGO}
+          onUpdateStatus={handleUpdateStatus}
+          onUpdateStock={handleUpdateStock}
+          onAddStock={handleAddStock}
+          onSaveSnapshot={handleSaveSnapshot}
+          onAskAdvisor={(q) => api.askAdvisor(q)}
+        />
+        {sharedModals}
+      </div>
+    );
+  }
+
+  // Distinct Executive Governance UI for Admins
+  return (
+    <div className="min-h-screen bg-[#f6faf7] dark:bg-slate-950">
+      <TopAuthBar
+        session={session}
+        theme={theme}
+        onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+        savedCount={savedReports.length}
+        onOpenSaved={() => setSavedModalOpen(true)}
+        onOpenSignIn={openSignIn}
+        onOpenAdminConsole={() => setAdminConsoleOpen(true)}
+        onLogout={handleLogout}
+        onGoHome={() => setViewMode("landing")}
+        uiLabel="Admin Governance UI"
+      />
+      <div className="lg:flex">
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          role={role}
+          setRole={setRole}
+          onGoHome={() => setViewMode("landing")}
+          onOpenScenario={() => setScenarioOpen(true)}
+          onResetDemo={handleResetDemo}
+          counts={counts}
+        />
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-2.5 text-xs text-indigo-950">
+            <span>
+              <strong>Admin Governance View:</strong> Full oversight across all 4
+              institutions, ML metrics, NGO audit trail, and system policies.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleSaveSnapshot}
+                className="rounded-lg border border-indigo-300 bg-white px-3 py-1 font-semibold text-indigo-900 hover:bg-indigo-100"
+              >
+                Save Snapshot
+              </button>
+              {session?.user?.role === "admin" ? (
+                <button
+                  onClick={() => setAdminConsoleOpen(true)}
+                  className="rounded-lg bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700"
+                >
+                  Open Admin Console
+                </button>
+              ) : (
+                <button
+                  onClick={() => openSignIn("admin")}
+                  className="rounded-lg bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700"
+                >
+                  {session?.adminConfigured ? "Admin Sign-In" : "Setup Admin Account"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <ScenarioWalkthrough
+            open={scenarioOpen}
+            onClose={() => setScenarioOpen(false)}
+            currentStep={scenarioStep}
+            setCurrentStep={setScenarioStep}
+            onNavigate={(r, t) => {
+              setRole(r);
+              setActiveTab(t);
+            }}
+            onRunAutoStep={handleRunAutoStep}
+            busy={busy}
+          />
+
+          {activeTab === "dashboard" && (
+            <AdminDashboard data={dashboard} onNavigate={setActiveTab} />
+          )}
+          {activeTab === "kitchen" && (
+            <KitchenDashboard
+              institutions={institutions}
+              productionLogs={productionLogs}
+              onCreateProduction={handleCreateProduction}
+              onNavigate={setActiveTab}
+            />
+          )}
+          {activeTab === "inventory" && (
+            <InventoryManager
+              inventory={inventory}
+              institutions={institutions}
+              onUpdateStock={handleUpdateStock}
+              onAddItem={handleAddStock}
+            />
+          )}
+          {activeTab === "predict" && (
+            <AIPrediction
+              institutions={institutions}
+              predictionData={predictionData}
+              onRunPredict={handleRunPredict}
+            />
+          )}
+          {activeTab === "surplus" && (
+            <SurplusVerification
+              surplusBatches={surplusBatches}
+              onVerifySurplus={handleVerifySurplus}
+              onNavigate={setActiveTab}
+            />
+          )}
+          {activeTab === "ngos" && (
+            <NGOMatching
+              role={role}
+              institutions={institutions}
+              ngos={ngos}
+              surplusBatches={surplusBatches}
+              onFetchMatches={(id) => api.getSurplusMatches(id)}
+              onAssignNGO={handleAssignNGO}
+              onUpdateStatus={handleUpdateStatus}
+            />
+          )}
+          {activeTab === "analytics" && <AnalyticsImpact analytics={analytics} />}
+        </main>
+      </div>
+      {sharedModals}
+    </div>
+  );
+}

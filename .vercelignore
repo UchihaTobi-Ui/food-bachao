@@ -1,0 +1,7 @@
+venv/
+backend/__pycache__/
+backend/*.db
+backend/saved_reports.json
+frontend/node_modules/
+Start-Food-Bachao.bat
+start.ps1
