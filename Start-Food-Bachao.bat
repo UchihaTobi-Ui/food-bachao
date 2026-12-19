@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0\backend"
-echo Starting Food Bachao (Team TORRENT - SciX India Hackathon) on http://127.0.0.1:8000 ...
+echo Starting Food Bachao (Team Torrent) on http://127.0.0.1:8000 ...
 start "" "http://127.0.0.1:8000"
 "..\venv\Scripts\uvicorn.exe" app:app --host 127.0.0.1 --port 8000
 pause

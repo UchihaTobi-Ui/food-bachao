@@ -461,7 +461,7 @@ def ask_operations_advisor(
     keys = cfg.get("api_keys") or {}
 
     system_prompt = (
-        "You are the Food Bachao Operations Advisor for Team TORRENT (SciX India Hackathon). "
+        "You are the Food Bachao Operations Advisor for Team Torrent. "
         "Give concise, practical answers grounded in institutional kitchen forecasting, FSSAI 2019 surplus safety rules, "
         "and MoEFCC SWM Rules 2026 (100+ kg/day bulk generators). Context: "
         + json.dumps(context_summary)

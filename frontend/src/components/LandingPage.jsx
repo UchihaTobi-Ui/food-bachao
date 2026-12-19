@@ -25,6 +25,7 @@ import {
   TEAM_INFO,
   WORKFLOW_STEPS,
 } from "../data/referenceData";
+import FoodBachaoLogo from "./FoodBachaoLogo";
 import TopAuthBar from "./TopAuthBar";
 
 const STEP_SPOTLIGHTS = {
@@ -170,13 +171,13 @@ export default function LandingPage({
       <section className="relative overflow-hidden border-b border-emerald-900/10 bg-gradient-to-br from-white via-[#f3fbf5] to-[#e1f5e8] py-12 sm:py-16 dark:border-emerald-500/20 dark:from-slate-950 dark:via-slate-900 dark:to-forest-950/60">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <div className="mb-4 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-800/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest-900 shadow-sm dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200">
-              <Award className="h-3.5 w-3.5 text-emerald-600" />
-              <span>{TEAM_INFO.event} · Engineering Category</span>
-              <span className="text-slate-300 dark:text-slate-600">|</span>
+            <div className="mb-4 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-emerald-800/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest-900 shadow-sm dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200">
+              <FoodBachaoLogo size={22} className="shrink-0" />
               <span className="text-emerald-700 dark:text-emerald-300">
-                Team {TEAM_INFO.team} · {TEAM_INFO.college}
+                Team {TEAM_INFO.team}
               </span>
+              <span className="text-slate-300 dark:text-slate-600">|</span>
+              <span>{TEAM_INFO.college}</span>
             </div>
 
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-forest-950 sm:text-5xl sm:leading-[1.12] dark:text-white">
@@ -233,7 +234,7 @@ export default function LandingPage({
                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/20 bg-emerald-50 px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-200"
               >
                 <Sparkles className="h-4 w-4 text-emerald-700" />
-                8-Step Live Judge Demo
+                8-Step Live Demo
               </button>
             </div>
           </div>
@@ -761,14 +762,13 @@ export default function LandingPage({
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-12">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5">
-              <Leaf className="h-5 w-5 text-emerald-400" />
+              <FoodBachaoLogo size={32} className="shrink-0" />
               <span className="font-display text-lg font-bold text-white">
                 {TEAM_INFO.platformName} — Team {TEAM_INFO.team}
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-emerald-200/80">
-              Built for {TEAM_INFO.event} ({TEAM_INFO.category} Category) by Team{" "}
-              {TEAM_INFO.team} · {TEAM_INFO.college}.
+              Built by Team {TEAM_INFO.team} · {TEAM_INFO.college}.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-emerald-200">
               <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1">

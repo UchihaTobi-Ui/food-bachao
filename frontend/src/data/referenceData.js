@@ -2,9 +2,7 @@ export const TEAM_INFO = {
   platformName: "Food Bachao",
   subtitle: "AI-Powered Smart Food Waste Reduction & Sustainable Redistribution Ecosystem",
   slogan: "Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.",
-  event: "SciX India Hackathon",
-  category: "Engineering",
-  team: "TORRENT",
+  team: "Torrent",
   college: "Techno Main Salt Lake, Kolkata",
   roles: [
     { member: "Member 1", scope: "Frontend & UI/UX (React + Tailwind + Charts)" },

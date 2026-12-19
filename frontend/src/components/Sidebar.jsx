@@ -5,13 +5,13 @@ import {
   HeartHandshake,
   Home,
   LayoutDashboard,
-  Leaf,
   Package,
   RotateCcw,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { TEAM_INFO } from "../data/referenceData";
+import FoodBachaoLogo from "./FoodBachaoLogo";
 
 const NAV_ITEMS = [
   { id: "dashboard", label: "Admin Dashboard", icon: LayoutDashboard, badge: null },
@@ -39,20 +39,18 @@ export default function Sidebar({
         {/* Brand */}
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <button onClick={onGoHome} className="flex items-center gap-2.5 text-left">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
-              <Leaf className="h-5 w-5" />
-            </div>
+            <FoodBachaoLogo size={36} className="shrink-0" />
             <div>
               <p className="font-display text-base font-bold leading-tight text-white">
                 {TEAM_INFO.platformName}
               </p>
-              <p className="text-[11px] text-emerald-300/80">Team {TEAM_INFO.team} · SciX</p>
+              <p className="text-[11px] text-emerald-300/80">Team {TEAM_INFO.team}</p>
             </div>
           </button>
           <div className="flex items-center gap-1.5">
             <button
               onClick={onOpenScenario}
-              title="8-Step Hackathon Demo"
+              title="8-Step Interactive Demo"
               className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/30 lg:hidden"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -132,7 +130,7 @@ export default function Sidebar({
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400/20 px-3 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-400/30 hover:text-white"
         >
           <Sparkles className="h-4 w-4 text-emerald-300" />
-          8-Step Hackathon Demo
+          8-Step Interactive Demo
         </button>
         <button
           onClick={onResetDemo}

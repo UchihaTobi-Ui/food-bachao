@@ -62,8 +62,8 @@ export default function AnalyticsImpact({ analytics }) {
             Sustainability Impact & Prototype Architecture
           </h1>
           <p className="text-sm text-slate-600">
-            Measurable KPIs tracked by the platform + transparent engineering breakdown for
-            SciX India Hackathon judges
+            Measurable KPIs tracked by the platform + transparent engineering breakdown by
+            Team Torrent
           </p>
         </div>
         <button

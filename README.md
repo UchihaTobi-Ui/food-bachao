@@ -1,11 +1,10 @@
-# Food Bachao — Team TORRENT (SciX India Hackathon)
+# Food Bachao — Team Torrent
 
 **AI-Powered Smart Food Waste Reduction and Sustainable Redistribution Ecosystem for Institutional Kitchens and Food Processing Units**
 
 - **Live Deployment:** https://food-bachao.vercel.app/
-- **Team:** TORRENT
+- **Team:** Team Torrent
 - **Institution:** Techno Main Salt Lake, Kolkata
-- **Category:** Engineering (SciX India Hackathon)
 - **Slogan:** *Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.*
 
 ## Key Features

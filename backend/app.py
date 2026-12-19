@@ -47,7 +47,7 @@ DB_PATH = Path("/tmp/scix_ecosystem.db") if IS_SERVERLESS else (BASE_DIR / "scix
 FRONTEND_DIST = BASE_DIR.parent / "frontend" / "dist"
 
 app = FastAPI(
-    title="Food Bachao — Team TORRENT (SciX India Hackathon)",
+    title="Food Bachao — Team Torrent",
     description="AI-Powered Smart Food Waste Reduction and Sustainable Redistribution Ecosystem",
     version="1.0.0",
 )
@@ -397,7 +397,7 @@ class StatusUpdateRequest(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "platform": "Food Bachao", "team": "TORRENT"}
+    return {"status": "ok", "platform": "Food Bachao", "team": "Torrent"}
 
 
 @app.get("/api/institutions")

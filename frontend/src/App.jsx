@@ -289,7 +289,7 @@ export default function App() {
     setScenarioBatchId(null);
     setScenarioStep(0);
     await refreshAll();
-    notify("Demo database reset to clean SciX initial state");
+    notify("Demo database reset to clean initial state");
   };
 
   const handleRunAutoStep = async (stepNum) => {
@@ -343,7 +343,7 @@ export default function App() {
             holding_temp_c: 64.5,
             verifier_name: "Soham Gupta (FSSAI Lead)",
             decision: "approve",
-            notes: "Verified safe in live hackathon demo",
+            notes: "Verified safe in live interactive demo",
           });
         }
         setScenarioStep(5);

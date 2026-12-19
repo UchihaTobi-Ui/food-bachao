@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   Bookmark,
-  Leaf,
   LogIn,
   LogOut,
   Moon,
@@ -9,6 +8,7 @@ import {
   Sun,
 } from "lucide-react";
 import { TEAM_INFO } from "../data/referenceData";
+import FoodBachaoLogo from "./FoodBachaoLogo";
 
 export default function TopAuthBar({
   session,
@@ -47,9 +47,7 @@ export default function TopAuthBar({
               className="flex items-center gap-2.5 text-left"
               title="Back to Landing Page"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-900 text-white shadow-sm">
-                <Leaf className="h-5 w-5 text-emerald-300" />
-              </div>
+              <FoodBachaoLogo size={38} className="shrink-0 shadow-sm" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-display text-base font-bold text-forest-950 dark:text-white">
@@ -68,7 +66,7 @@ export default function TopAuthBar({
                   )}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Team {TEAM_INFO.team} · {TEAM_INFO.event}
+                  Team {TEAM_INFO.team}
                 </p>
               </div>
             </button>
