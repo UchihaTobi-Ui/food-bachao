@@ -12,11 +12,33 @@ from pathlib import Path
 from typing import Optional
 
 BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
 IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
 DATA_DIR = Path("/tmp/food-bachao-data") if IS_SERVERLESS else BASE_DIR
 SEED_CONFIG_FILE = BASE_DIR / "auth_config.json"
 CONFIG_FILE = DATA_DIR / "auth_config.json"
 REPORTS_FILE = DATA_DIR / "saved_reports.json"
+
+
+def _load_local_dotenv() -> None:
+    env_path = ROOT_DIR / ".env"
+    if not env_path.exists():
+        return
+    try:
+        for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip().strip('"').strip("'")
+            if k and k not in os.environ:
+                os.environ[k] = v
+    except Exception:
+        pass
+
+
+_load_local_dotenv()
 
 PROVIDER_MODELS = {
     "gemini": [

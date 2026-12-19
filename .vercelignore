@@ -1,4 +1,6 @@
 venv/
+.env
+.env.*
 backend/__pycache__/
 backend/*.db
 backend/saved_reports.json
