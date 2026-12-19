@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Bookmark,
   Leaf,
   LogIn,
@@ -20,6 +21,7 @@ export default function TopAuthBar({
   onLogout,
   onGoHome,
   uiLabel,
+  canGoHome = false,
 }) {
   const user = session?.user;
   const isAdmin = user?.role === "admin";
@@ -29,7 +31,17 @@ export default function TopAuthBar({
     <>
       <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur dark:border-emerald-500/20 dark:bg-slate-900/95">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            {canGoHome && (
+              <button
+                onClick={onGoHome}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-forest-950 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-slate-800 dark:text-emerald-200 dark:hover:bg-slate-700"
+                title="Return to First Webpage (Overview)"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Home</span>
+              </button>
+            )}
             <button
               onClick={onGoHome}
               className="flex items-center gap-2.5 text-left"

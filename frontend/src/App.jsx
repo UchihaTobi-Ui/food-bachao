@@ -18,10 +18,21 @@ import SurplusVerification from "./components/SurplusVerification";
 import TopAuthBar from "./components/TopAuthBar";
 import UserPortal from "./components/UserPortal";
 
+function readRouteFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const v = params.get("view");
+  const t = params.get("tab") || "dashboard";
+  if (v === "admin" || v === "user") {
+    return { view: v, tab: t };
+  }
+  return { view: "landing", tab: "dashboard" };
+}
+
 export default function App() {
-  const [viewMode, setViewMode] = useState("landing"); // "landing" | "admin" | "user"
-  const [role, setRole] = useState("admin");
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const initialRoute = readRouteFromUrl();
+  const [viewMode, setViewMode] = useState(initialRoute.view); // "landing" | "admin" | "user"
+  const [role, setRole] = useState(initialRoute.view === "user" ? "user" : "admin");
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
 
   const [session, setSession] = useState(null);
   const [savedReports, setSavedReports] = useState([]);
@@ -91,6 +102,42 @@ export default function App() {
     refreshAll();
   }, [refreshAll]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      const next = readRouteFromUrl();
+      setViewMode(next.view);
+      setActiveTab(next.tab);
+      setRole(next.view === "user" ? "user" : "admin");
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigateTo = useCallback((nextView, nextTab = "dashboard", replace = false) => {
+    setViewMode(nextView);
+    if (nextTab) setActiveTab(nextTab);
+    setRole(nextView === "user" ? "user" : "admin");
+    const targetUrl =
+      nextView === "landing"
+        ? "/"
+        : nextView === "user"
+        ? "/?view=user"
+        : `/?view=admin&tab=${encodeURIComponent(nextTab || "dashboard")}`;
+    if (replace) {
+      window.history.replaceState({ view: nextView, tab: nextTab }, "", targetUrl);
+    } else {
+      window.history.pushState({ view: nextView, tab: nextTab }, "", targetUrl);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  const handleSelectAdminTab = useCallback(
+    (nextTab) => {
+      navigateTo("admin", nextTab);
+    },
+    [navigateTo]
+  );
+
   const openSignIn = (defaultTab = "user") => {
     setAuthModalTab(defaultTab);
     setAuthModalOpen(true);
@@ -100,13 +147,10 @@ export default function App() {
     setSession(newSess);
     await refreshAll();
     if (newSess?.user?.role === "admin") {
-      setRole("admin");
-      setViewMode("admin");
-      setActiveTab("dashboard");
+      navigateTo("admin", "dashboard");
       notify(`Signed in as Admin (${newSess.user.name})`);
     } else if (newSess?.user) {
-      setRole("user");
-      setViewMode("user");
+      navigateTo("user");
       notify(`Signed in as User (${newSess.user.name})`);
     }
   };
@@ -135,7 +179,7 @@ export default function App() {
     const sess = await api.logout();
     setSession(sess);
     setAdminConsoleOpen(false);
-    setViewMode("landing");
+    navigateTo("landing");
     notify("Signed out");
   };
 
@@ -143,18 +187,15 @@ export default function App() {
     const loggedInRole = session?.user?.role;
     if (loggedInRole === "user" && targetUi === "admin") {
       // Standard signed-in users remain in User UI unless they sign in as Admin
-      setViewMode("user");
+      navigateTo("user");
       openSignIn("admin");
       notify("Sign in as Admin to access the Admin Governance UI");
       return;
     }
     if (targetUi === "user") {
-      setRole("user");
-      setViewMode("user");
+      navigateTo("user");
     } else {
-      setRole("admin");
-      setActiveTab(targetTab || "dashboard");
-      setViewMode("admin");
+      navigateTo("admin", targetTab || "dashboard");
       if (openScenario) {
         setScenarioOpen(true);
         setScenarioStep(0);
@@ -420,8 +461,9 @@ export default function App() {
           onOpenSignIn={openSignIn}
           onOpenAdminConsole={() => setAdminConsoleOpen(true)}
           onLogout={handleLogout}
-          onGoHome={() => setViewMode("landing")}
+          onGoHome={() => navigateTo("landing")}
           uiLabel="User Portal UI"
+          canGoHome={true}
         />
         <UserPortal
           session={session}
@@ -460,16 +502,17 @@ export default function App() {
         onOpenSignIn={openSignIn}
         onOpenAdminConsole={() => setAdminConsoleOpen(true)}
         onLogout={handleLogout}
-        onGoHome={() => setViewMode("landing")}
+        onGoHome={() => navigateTo("landing")}
         uiLabel="Admin Governance UI"
+        canGoHome={true}
       />
       <div className="lg:flex">
         <Sidebar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={handleSelectAdminTab}
           role={role}
           setRole={setRole}
-          onGoHome={() => setViewMode("landing")}
+          onGoHome={() => navigateTo("landing")}
           onOpenScenario={() => setScenarioOpen(true)}
           onResetDemo={handleResetDemo}
           counts={counts}
@@ -527,14 +570,14 @@ export default function App() {
           />
 
           {activeTab === "dashboard" && (
-            <AdminDashboard data={dashboard} onNavigate={setActiveTab} />
+            <AdminDashboard data={dashboard} onNavigate={handleSelectAdminTab} />
           )}
           {activeTab === "kitchen" && (
             <KitchenDashboard
               institutions={institutions}
               productionLogs={productionLogs}
               onCreateProduction={handleCreateProduction}
-              onNavigate={setActiveTab}
+              onNavigate={handleSelectAdminTab}
             />
           )}
           {activeTab === "inventory" && (
@@ -556,7 +599,7 @@ export default function App() {
             <SurplusVerification
               surplusBatches={surplusBatches}
               onVerifySurplus={handleVerifySurplus}
-              onNavigate={setActiveTab}
+              onNavigate={handleSelectAdminTab}
             />
           )}
           {activeTab === "ngos" && (
