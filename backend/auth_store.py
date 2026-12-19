@@ -537,7 +537,7 @@ def ask_operations_advisor(
         ans = (
             f"There are currently {avail} verified surplus batch(es) ready for matching. Our Haversine scorer weights "
             "proximity (45 pts), capacity fit (30 pts), food-type compatibility (15 pts), and NGO verification (10 pts) "
-            "to prioritize partners like Annapurna Seva Trust and Robin Hood Army in Salt Lake."
+            "to prioritize partners like Asha Bhojan Kendra and Sahyog Rasoi Trust."
         )
     elif "inventory" in q_low or "expir" in q_low or "stock" in q_low:
         exp_txt = ", ".join(expiring) if expiring else "no critical items"

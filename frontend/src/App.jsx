@@ -379,7 +379,7 @@ export default function App() {
             sensory_ok: true,
             packaging_ok: true,
             holding_temp_c: 64.5,
-            verifier_name: "Soham Gupta (FSSAI Lead)",
+            verifier_name: "A. Verma (FSSAI Lead · Demo)",
             decision: "approve",
             notes: "Verified safe in live interactive demo",
           });

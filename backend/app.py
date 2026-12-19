@@ -269,10 +269,10 @@ def init_db(force_reset: bool = False):
         )
         now_str = datetime.now().strftime("%H:%M")
         seed_activities = [
-            (now_str, "AI Forecast Engine", "Predicted 505 Lunch meals for TMSL Central Canteen (18.2 kg waste avoided vs baseline)", "prediction"),
-            (now_str, "M. Dasgupta (EcoHub)", "DON-2026-1038 (16.0 kg Roti & Chana Masala) marked Delivered via Annapurna Seva Trust", "redistribution"),
-            (now_str, "A. Sen (Bengal FPU)", "DON-2026-1039 (32.0 kg Grade-B Produce) assigned to Feeding India — New Town Hub", "redistribution"),
-            (now_str, "R. Chatterjee (TMSL)", "9.5 kg over-held curd rice routed to GreenLoop Compost & Biogas (SWM Rules 2026)", "safety"),
+            (now_str, "AI Forecast Engine", "Predicted 505 Lunch meals for Navodaya Campus Canteen (18.2 kg waste avoided vs baseline)", "prediction"),
+            (now_str, "V. Mehta (HaritBhojan)", "DON-2026-1038 (16.0 kg Roti & Chana Masala) marked Delivered via Asha Bhojan Kendra", "redistribution"),
+            (now_str, "K. Joshi (Purva Agro)", "DON-2026-1039 (32.0 kg Grade-B Produce) assigned to Naya Disha Food Bank", "redistribution"),
+            (now_str, "A. Verma (Navodaya)", "9.5 kg over-held curd rice routed to HaritLoop Compost & Biogas (SWM Rules 2026)", "safety"),
         ]
         conn.executemany(
             "INSERT INTO activity_logs (timestamp, actor, action, category) VALUES (?, ?, ?, ?)",

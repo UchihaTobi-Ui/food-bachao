@@ -223,7 +223,7 @@ export default function AuthModal({
                 required
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
-                placeholder="e.g., Soham Gupta"
+                placeholder="e.g., Aarav Mehta"
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
               />
             </div>
@@ -235,7 +235,7 @@ export default function AuthModal({
                 type="email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
-                placeholder="soham@tmsl.edu.in"
+                placeholder="user@demo.example.in"
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
               />
             </div>
@@ -307,7 +307,7 @@ export default function AuthModal({
                     type="email"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
-                    placeholder="admin@institution.edu.in"
+                    placeholder="admin@demo.example.in"
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>

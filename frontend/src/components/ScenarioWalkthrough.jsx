@@ -4,7 +4,7 @@ const STEPS = [
   {
     num: 1,
     title: "Enter Expected Attendance",
-    desc: "TMSL Central Canteen enters 520 expected students for Monday Lunch.",
+    desc: "Navodaya Campus Central Canteen enters 520 expected students for Monday Lunch.",
     tab: "predict",
     role: "kitchen",
   },

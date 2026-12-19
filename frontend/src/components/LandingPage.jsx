@@ -60,7 +60,7 @@ const STEP_SPOTLIGHTS = {
   5: {
     input: "17.0 kg Cooked Meals in Sector V, Salt Lake (deadline +3h)",
     engine: "Haversine distance + capacity + food type + verification scoring",
-    output: "Top Match: Annapurna Seva Trust (1.4 km away · Score 96.6/100)",
+    output: "Top Match: Asha Bhojan Kendra (1.4 km away · Score 96.6/100)",
     targetUi: "admin",
     targetTab: "ngos",
   },

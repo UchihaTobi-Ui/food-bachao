@@ -380,7 +380,7 @@ export default function AdminDataManager({
             <div className="grid grid-cols-2 gap-2.5">
               <input
                 required
-                placeholder="Phone (+91 ...)"
+                placeholder="Phone (+91 00000 00000 — demo)"
                 value={ngoForm.phone}
                 onChange={(e) => setNgoForm({ ...ngoForm, phone: e.target.value })}
                 className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
