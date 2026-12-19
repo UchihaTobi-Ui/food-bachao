@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, X } from "lucide-react";
 import { api } from "./api";
 import AdminConsoleModal from "./components/AdminConsoleModal";
@@ -59,6 +59,7 @@ export default function App() {
   const [scenarioBatchId, setScenarioBatchId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
+  const batchOverridesRef = useRef(new Map());
 
   const notify = (msg) => {
     setToast(msg);
@@ -92,7 +93,22 @@ export default function App() {
       setInventory(inv);
       setProductionLogs(prod);
       setPredictionData(preds);
-      setSurplusBatches(surp);
+      if (sess?.database?.engine === "postgres") {
+        batchOverridesRef.current.clear();
+        setSurplusBatches(surp);
+      } else {
+        const merged = surp.map((row) =>
+          batchOverridesRef.current.has(row.id)
+            ? { ...row, ...batchOverridesRef.current.get(row.id) }
+            : row
+        );
+        for (const [oid, odata] of batchOverridesRef.current.entries()) {
+          if (!merged.some((m) => m.id === oid)) {
+            merged.unshift(odata);
+          }
+        }
+        setSurplusBatches(merged);
+      }
       setAnalytics(anal);
     } catch (err) {
       console.error("Failed to fetch ecosystem state:", err);
@@ -234,15 +250,35 @@ export default function App() {
 
   const handleVerifySurplus = (id, payload) =>
     withAuthErrorHandling(async () => {
-      const res = await api.verifySurplus(id, payload);
+      const updated = await api.verifySurplus(id, payload);
+      if (updated && updated.id) {
+        batchOverridesRef.current.set(updated.id, updated);
+        setSurplusBatches((prev) => {
+          const exists = prev.some((b) => b.id === updated.id);
+          if (!exists) return [updated, ...prev];
+          return prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b));
+        });
+      }
       await refreshAll();
-      notify(`${id} updated: ${res.safety_status}`);
-      return res;
+      notify(`${id} updated: ${updated.safety_status}`);
+      return updated;
     });
 
   const handleAssignNGO = (batchId, ngoId) =>
     withAuthErrorHandling(async () => {
+      const ngo = ngos.find((n) => n.id === ngoId);
       await api.assignNGO(batchId, ngoId);
+      const current = surplusBatches.find((b) => b.id === batchId);
+      if (current) {
+        const nextRow = {
+          ...current,
+          matched_ngo_id: ngoId,
+          matched_ngo_name: ngo?.name || ngoId,
+          redistribution_status: "Matched",
+        };
+        batchOverridesRef.current.set(batchId, nextRow);
+        setSurplusBatches((prev) => prev.map((b) => (b.id === batchId ? nextRow : b)));
+      }
       await refreshAll();
       notify(`Matched ${batchId} & notified NGO partner`);
     });
@@ -250,6 +286,15 @@ export default function App() {
   const handleUpdateStatus = (batchId, status) =>
     withAuthErrorHandling(async () => {
       await api.updateSurplusStatus(batchId, status);
+      const current = surplusBatches.find((b) => b.id === batchId);
+      if (current) {
+        const nextRow =
+          status === "Rejected"
+            ? { ...current, matched_ngo_id: null, matched_ngo_name: null, redistribution_status: "Available" }
+            : { ...current, redistribution_status: status };
+        batchOverridesRef.current.set(batchId, nextRow);
+        setSurplusBatches((prev) => prev.map((b) => (b.id === batchId ? nextRow : b)));
+      }
       await refreshAll();
       notify(`${batchId} status → ${status}`);
     });
@@ -324,6 +369,7 @@ export default function App() {
 
   const handleResetDemo = async () => {
     await api.resetDemo();
+    batchOverridesRef.current.clear();
     setScenarioBatchId(null);
     setScenarioStep(0);
     await refreshAll();
@@ -635,6 +681,7 @@ export default function App() {
           )}
           {activeTab === "surplus" && (
             <SurplusVerification
+              session={session}
               surplusBatches={surplusBatches}
               onVerifySurplus={handleVerifySurplus}
               onNavigate={handleSelectAdminTab}

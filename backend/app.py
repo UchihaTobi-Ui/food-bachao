@@ -757,7 +757,14 @@ def get_surplus():
 
 @app.post("/api/surplus/{batch_id}/verify")
 def verify_surplus_safety(batch_id: str, req: SafetyVerifyRequest, request: Request):
-    sess = require_action_auth(request)
+    require_action_auth(request)
+    verifier = (req.verifier_name or "").strip()
+    if not verifier:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter the responsible staff member's name for FSSAI sign-off.",
+        )
+
     conn = get_conn()
     batch = conn.execute("SELECT * FROM surplus_batches WHERE id = ?", (batch_id,)).fetchone()
     if not batch:
@@ -772,14 +779,15 @@ def verify_surplus_safety(batch_id: str, req: SafetyVerifyRequest, request: Requ
             detail="Cannot approve for human redistribution unless all 4 FSSAI safety checks pass.",
         )
 
+    verified_stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
     if req.decision == "approve":
         safety_status = "FSSAI Verified Safe"
         redist_status = "Available"
         matched_ngo = None
-        notes = f"Verified by {req.verifier_name} at {req.holding_temp_c}°C. {req.notes}".strip()
+        notes = f"Verified safe by {verifier} at {req.holding_temp_c}°C ({verified_stamp}). {req.notes or ''}".strip()
         log_activity(
             conn,
-            f"FSSAI Check ({req.verifier_name})",
+            f"FSSAI Check ({verifier})",
             f"Approved {batch_id} ({batch['quantity_kg']} kg {batch['food_item']}) for NGO matching",
             "safety",
         )
@@ -787,11 +795,11 @@ def verify_surplus_safety(batch_id: str, req: SafetyVerifyRequest, request: Requ
         safety_status = "Unsuitable — Compost Routed"
         redist_status = "Compost Routed"
         matched_ngo = "NGO-05"
-        notes = f"Marked unsuitable by {req.verifier_name}; routed to SWM 2026 composting/biogas. {req.notes}".strip()
+        notes = f"Marked unsuitable by {verifier} ({verified_stamp}); routed to HaritLoop Compost & Biogas (SWM 2026). {req.notes or ''}".strip()
         log_activity(
             conn,
-            f"FSSAI Check ({req.verifier_name})",
-            f"Routed {batch_id} ({batch['quantity_kg']} kg) to GreenLoop Compost & Biogas (SWM 2026)",
+            f"FSSAI Check ({verifier})",
+            f"Routed {batch_id} ({batch['quantity_kg']} kg) to HaritLoop Compost & Biogas (SWM 2026)",
             "safety",
         )
 
@@ -806,15 +814,24 @@ def verify_surplus_safety(batch_id: str, req: SafetyVerifyRequest, request: Requ
             safety_status,
             redist_status,
             req.holding_temp_c,
-            req.verifier_name,
+            verifier,
             notes,
             matched_ngo,
             batch_id,
         ),
     )
     conn.commit()
+    updated = dict(conn.execute("SELECT * FROM surplus_batches WHERE id = ?", (batch_id,)).fetchone())
+    inst = conn.execute("SELECT name FROM institutions WHERE id = ?", (updated["institution_id"],)).fetchone()
+    ngo = (
+        conn.execute("SELECT name FROM ngos WHERE id = ?", (updated["matched_ngo_id"],)).fetchone()
+        if updated["matched_ngo_id"]
+        else None
+    )
+    updated["institution_name"] = inst["name"] if inst else updated["institution_id"]
+    updated["matched_ngo_name"] = ngo["name"] if ngo else None
     conn.close()
-    return {"id": batch_id, "safety_status": safety_status, "redistribution_status": redist_status}
+    return updated
 
 
 @app.get("/api/surplus/{batch_id}/matches")

@@ -209,6 +209,7 @@ export default function UserPortal({
               )}
               {kitchenTab === "fssai" && (
                 <SurplusVerification
+                  session={session}
                   surplusBatches={surplusBatches}
                   onVerifySurplus={onVerifySurplus}
                   onNavigate={() => setWorkspaceMode("ngo")}
