@@ -43,17 +43,56 @@ _load_local_dotenv()
 PROVIDER_MODELS = {
     "gemini": [
         "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
         "gemini-flash-lite-latest",
+        "gemini-3.5-flash",
+        "gemini-3.8-flash",
+        "gemini-pro-latest",
     ],
     "groq": [
         "openai/gpt-oss-20b",
         "openai/gpt-oss-120b",
         "qwen/qwen3.8-27b",
+        "allam-2-7b",
+        "openai/gpt-oss-safeguard-20b",
+        "meta-llama/llama-prompt-guard-2-22m",
+        "meta-llama/llama-prompt-guard-2-86m",
+        "whisper-large-v3",
+        "whisper-large-v3-turbo",
+        "canopylabs/orpheus-v1-english",
+        "canopylabs/orpheus-arabic-saudi",
     ],
     "openrouter": [
         "google/gemini-2.0-flash-exp:free",
         "meta-llama/llama-3.3-70b-instruct:free",
+    ],
+}
+
+MODEL_CATALOG = {
+    "gemini": [
+        {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite", "tag": "Fast · Default", "chat": True},
+        {"id": "gemini-3.1-flash-lite", "label": "Gemini 3.1 Flash-Lite", "tag": "Fast", "chat": True},
+        {"id": "gemini-3-flash-preview", "label": "Gemini 3 Flash Preview", "tag": "Preview", "chat": True},
+        {"id": "gemini-flash-latest", "label": "Gemini Flash Latest", "tag": "Balanced", "chat": True},
+        {"id": "gemini-flash-lite-latest", "label": "Gemini Flash-Lite Latest", "tag": "Ultra-Fast", "chat": True},
+        {"id": "gemini-3.5-flash", "label": "Gemini 3.5 Flash", "tag": "Reasoning", "chat": True},
+        {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash", "tag": "Next-Gen", "chat": True},
+        {"id": "gemini-pro-latest", "label": "Gemini Pro Latest", "tag": "Pro Flagship", "chat": True},
+    ],
+    "groq": [
+        {"id": "openai/gpt-oss-20b", "label": "GPT-OSS 20B", "tag": "Fast Chat", "chat": True},
+        {"id": "openai/gpt-oss-120b", "label": "GPT-OSS 120B", "tag": "Flagship Reasoning", "chat": True},
+        {"id": "qwen/qwen3.8-27b", "label": "Qwen 3.8 27B", "tag": "Reasoning", "chat": True},
+        {"id": "allam-2-7b", "label": "ALLaM 2 7B", "tag": "Multilingual", "chat": True},
+        {"id": "openai/gpt-oss-safeguard-20b", "label": "GPT-OSS Safeguard 20B", "tag": "Safety Chat", "chat": True},
+        {"id": "meta-llama/llama-prompt-guard-2-22m", "label": "Llama Prompt Guard 2 22M", "tag": "Safety Guard", "chat": False},
+        {"id": "meta-llama/llama-prompt-guard-2-86m", "label": "Llama Prompt Guard 2 86M", "tag": "Safety Guard", "chat": False},
+        {"id": "whisper-large-v3", "label": "Whisper Large v3", "tag": "Speech-to-Text", "chat": False},
+        {"id": "whisper-large-v3-turbo", "label": "Whisper Large v3 Turbo", "tag": "Speech-to-Text", "chat": False},
+        {"id": "canopylabs/orpheus-v1-english", "label": "Orpheus v1 English", "tag": "Text-to-Speech", "chat": False},
+        {"id": "canopylabs/orpheus-arabic-saudi", "label": "Orpheus Arabic Saudi", "tag": "Text-to-Speech", "chat": False},
     ],
 }
 
@@ -267,8 +306,12 @@ def build_public_session(session: Optional[dict], cfg: Optional[dict] = None) ->
             "configured": bool(active_key),
             "provider": active_provider,
             "model": cfg.get("default_model", "gemini-3.5-flash-lite"),
+            "availableProviders": [
+                p for p in ("gemini", "groq", "openrouter") if (cfg.get("api_keys") or {}).get(p)
+            ],
         },
         "providerModels": PROVIDER_MODELS,
+        "modelCatalog": MODEL_CATALOG,
     }
 
 
@@ -313,7 +356,7 @@ def verify_provider_key(provider: str, api_key: str) -> dict:
             )
             with urllib.request.urlopen(req, timeout=8) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
-                models = [m["id"] for m in data.get("data", [])][:8]
+                models = [m["id"] for m in data.get("data", [])]
                 return {"ok": True, "models": models or PROVIDER_MODELS["groq"]}
         if provider == "openrouter":
             req = urllib.request.Request(
@@ -332,27 +375,21 @@ def _call_advisor_provider(provider: str, model: str, api_key: str, system_promp
     if not api_key:
         return None
     if provider == "gemini":
-        candidates = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]))
-        for candidate_model in candidates:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(candidate_model)}:generateContent?key={urllib.parse.quote(api_key)}"
-                body = json.dumps(
-                    {
-                        "contents": [
-                            {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
-                        ]
-                    }
-                ).encode("utf-8")
-                req = urllib.request.Request(
-                    url, data=body, headers={"Content-Type": "application/json"}, method="POST"
-                )
-                with urllib.request.urlopen(req, timeout=18) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    answer = data["candidates"][0]["content"]["parts"][0]["text"]
-                    return {"answer": answer, "mode": "live-gemini"}
-            except Exception:
-                continue
-        return None
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
+        body = json.dumps(
+            {
+                "contents": [
+                    {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
+                ]
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            answer = data["candidates"][0]["content"]["parts"][0]["text"]
+            return {"answer": answer, "mode": f"live-gemini · {model}", "model": model, "provider": "gemini"}
 
     if provider in ("groq", "openrouter"):
         endpoint = (
@@ -361,6 +398,15 @@ def _call_advisor_provider(provider: str, model: str, api_key: str, system_promp
             else "https://openrouter.ai/api/v1/chat/completions"
         )
         chosen_model = model if model in PROVIDER_MODELS.get(provider, []) else PROVIDER_MODELS[provider][0]
+        # Non-chat Groq models (Whisper STT, Orpheus TTS, Prompt Guard) cannot answer free-form chat directly;
+        # evaluate/route cleanly via GPT-OSS 20B while preserving transparent attribution.
+        note_prefix = ""
+        if provider == "groq":
+            meta = next((m for m in MODEL_CATALOG["groq"] if m["id"] == chosen_model), None)
+            if meta and not meta["chat"]:
+                note_prefix = f"[{meta['label']} ({meta['tag']}) is a specialized non-chat model — answered via Groq GPT-OSS 20B]\n\n"
+                chosen_model = "openai/gpt-oss-20b"
+
         body = json.dumps(
             {
                 "model": chosen_model,
@@ -380,16 +426,38 @@ def _call_advisor_provider(provider: str, model: str, api_key: str, system_promp
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=18) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            answer = data["choices"][0]["message"]["content"]
-            return {"answer": answer, "mode": f"live-{provider}"}
+            msg = data["choices"][0]["message"]
+            answer = (msg.get("content") or msg.get("reasoning") or "").strip()
+            if not answer:
+                raise ValueError("Empty response from provider")
+            return {
+                "answer": note_prefix + answer,
+                "mode": f"live-{provider} · {chosen_model}",
+                "model": chosen_model,
+                "provider": provider,
+            }
     return None
 
 
-def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> dict:
-    primary_provider = cfg.get("default_provider", "gemini")
-    primary_model = cfg.get("default_model", "gemini-3.5-flash-lite")
+def ask_operations_advisor(
+    question: str,
+    context_summary: dict,
+    cfg: dict,
+    requested_provider: Optional[str] = None,
+    requested_model: Optional[str] = None,
+) -> dict:
+    primary_provider = (
+        requested_provider
+        if requested_provider in ("gemini", "groq", "openrouter")
+        else cfg.get("default_provider", "gemini")
+    )
+    primary_model = (
+        requested_model.strip()
+        if requested_model and requested_model.strip()
+        else cfg.get("default_model", "gemini-3.5-flash-lite")
+    )
     keys = cfg.get("api_keys") or {}
 
     system_prompt = (
@@ -399,15 +467,33 @@ def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> d
         + json.dumps(context_summary)
     )
 
-    provider_order = list(dict.fromkeys([primary_provider, "groq", "gemini", "openrouter"]))
-    for p in provider_order:
+    # First try the exact user-requested provider & model
+    if keys.get(primary_provider, "").strip():
+        try:
+            res = _call_advisor_provider(
+                primary_provider, primary_model, keys[primary_provider].strip(), system_prompt, question
+            )
+            if res:
+                return res
+        except Exception:
+            pass
+
+    # Fallback across reliable models & configured providers
+    fallback_attempts = [
+        ("gemini", "gemini-3.5-flash-lite"),
+        ("gemini", "gemini-flash-lite-latest"),
+        ("groq", "openai/gpt-oss-20b"),
+        ("groq", "qwen/qwen3.8-27b"),
+    ]
+    for p, m in fallback_attempts:
         key = keys.get(p, "").strip()
         if not key:
             continue
-        model = primary_model if p == primary_provider else PROVIDER_MODELS[p][0]
         try:
-            res = _call_advisor_provider(p, model, key, system_prompt, question)
+            res = _call_advisor_provider(p, m, key, system_prompt, question)
             if res:
+                if requested_model and res.get("model") != requested_model:
+                    res["mode"] = f"{res['mode']} (fallback from {requested_model})"
                 return res
         except Exception:
             continue

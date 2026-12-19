@@ -33,7 +33,11 @@ export const api = {
   getReports: () => request("/reports"),
   saveReport: (body) => request("/reports", { method: "POST", body: JSON.stringify(body) }),
   deleteReport: (id) => request(`/reports/${id}`, { method: "DELETE" }),
-  askAdvisor: (question) => request("/advisor", { method: "POST", body: JSON.stringify({ question }) }),
+  askAdvisor: (question, provider = null, model = null) =>
+    request("/advisor", {
+      method: "POST",
+      body: JSON.stringify({ question, provider, model }),
+    }),
 
   getInstitutions: () => request("/institutions"),
   getNGOs: () => request("/ngos"),

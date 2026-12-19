@@ -156,8 +156,8 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
                     }}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   >
-                    <option value="gemini">Google Gemini (Free Tier)</option>
-                    <option value="groq">Groq Cloud (Free Tier)</option>
+                    <option value="gemini">Google Gemini (8 models)</option>
+                    <option value="groq">Groq Cloud (11 models)</option>
                     <option value="openrouter">OpenRouter (Free Models)</option>
                   </select>
                 </div>

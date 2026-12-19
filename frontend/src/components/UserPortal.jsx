@@ -1,20 +1,18 @@
 import { useState } from "react";
 import {
   BookmarkPlus,
-  Bot,
   Brain,
   ChefHat,
   HeartHandshake,
   Package,
-  Send,
   ShieldCheck,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import AIPrediction from "./AIPrediction";
 import InventoryManager from "./InventoryManager";
 import KitchenDashboard from "./KitchenDashboard";
 import NGOMatching from "./NGOMatching";
+import OperationsAdvisorPanel from "./OperationsAdvisorPanel";
 import SurplusVerification from "./SurplusVerification";
 
 export default function UserPortal({
@@ -42,15 +40,6 @@ export default function UserPortal({
   const [kitchenTab, setKitchenTab] = useState("production"); // "production" | "forecast" | "inventory" | "fssai"
   const [selectedInstitution, setSelectedInstitution] = useState("TMSL-CANTEEN");
 
-  const [advisorQ, setAdvisorQ] = useState("");
-  const [advisorHistory, setAdvisorHistory] = useState([
-    {
-      role: "assistant",
-      text: "Hi! Ask me about today's kitchen demand forecast, FSSAI 2019 surplus safety checks, expiring stock, or NGO pickup coordination.",
-    },
-  ]);
-  const [advisorBusy, setAdvisorBusy] = useState(false);
-
   const user = session?.user;
   const kpis = dashboard?.kpis;
   const pendingVerifyCount = surplusBatches.filter(
@@ -61,29 +50,6 @@ export default function UserPortal({
       b.redistribution_status
     )
   ).length;
-
-  const handleAsk = async (e) => {
-    e.preventDefault();
-    if (!advisorQ.trim()) return;
-    const q = advisorQ.trim();
-    setAdvisorQ("");
-    setAdvisorHistory((prev) => [...prev, { role: "user", text: q }]);
-    setAdvisorBusy(true);
-    try {
-      const res = await onAskAdvisor(q);
-      setAdvisorHistory((prev) => [
-        ...prev,
-        { role: "assistant", text: res.answer, mode: res.mode },
-      ]);
-    } catch (err) {
-      setAdvisorHistory((prev) => [
-        ...prev,
-        { role: "assistant", text: `Error: ${err.message}` },
-      ]);
-    } finally {
-      setAdvisorBusy(false);
-    }
-  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
@@ -262,79 +228,10 @@ export default function UserPortal({
           )}
         </div>
 
-        {/* Right Column: AI Operations Advisor (from IdeaForge pattern!) */}
+        {/* Right Column: AI Operations Advisor with 8 Gemini + 11 Groq versions */}
         <aside className="lg:col-span-4">
-          <div className="card-surface sticky top-20 flex h-[540px] flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 bg-forest-950 px-4 py-3.5 text-white">
-              <div className="flex items-center gap-2">
-                <Bot className="h-5 w-5 text-emerald-300" />
-                <div>
-                  <h3 className="font-display text-sm font-bold">
-                    AI Operations Advisor
-                  </h3>
-                  <p className="text-[10px] text-emerald-200/80">
-                    {session?.serverEngine?.configured
-                      ? "Powered by Server AI Engine"
-                      : "Empirical Local Telemetry Mode"}
-                  </p>
-                </div>
-              </div>
-              <Sparkles className="h-4 w-4 text-emerald-300" />
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
-              {advisorHistory.map((m, idx) => (
-                <div
-                  key={idx}
-                  className={`rounded-2xl p-3 leading-relaxed ${
-                    m.role === "user"
-                      ? "ml-6 bg-forest-900 text-white"
-                      : "mr-4 border border-emerald-900/10 bg-emerald-50/70 text-slate-800"
-                  }`}
-                >
-                  <p>{m.text}</p>
-                  {m.mode && (
-                    <span className="mt-1.5 inline-block text-[10px] font-semibold text-emerald-700">
-                      Source: {m.mode}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="border-t border-slate-100 bg-slate-50/80 p-3">
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {[
-                  "FSSAI safety rules?",
-                  "Expiring stock?",
-                  "How NGO matching works?",
-                ].map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => setAdvisorQ(q)}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-700 hover:bg-emerald-50"
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-              <form onSubmit={handleAsk} className="flex gap-2">
-                <input
-                  value={advisorQ}
-                  onChange={(e) => setAdvisorQ(e.target.value)}
-                  placeholder="Ask about forecasts, FSSAI, or NGOs..."
-                  className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={advisorBusy}
-                  className="rounded-xl bg-forest-900 px-3 py-2 text-white hover:bg-forest-800 disabled:opacity-50"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                </button>
-              </form>
-            </div>
+          <div className="sticky top-20">
+            <OperationsAdvisorPanel session={session} onAskAdvisor={onAskAdvisor} />
           </div>
         </aside>
       </div>

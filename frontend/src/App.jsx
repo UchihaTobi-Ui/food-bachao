@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Bot, X } from "lucide-react";
 import { api } from "./api";
 import AdminConsoleModal from "./components/AdminConsoleModal";
 import AdminDashboard from "./components/AdminDashboard";
@@ -9,6 +10,7 @@ import InventoryManager from "./components/InventoryManager";
 import KitchenDashboard from "./components/KitchenDashboard";
 import LandingPage from "./components/LandingPage";
 import NGOMatching from "./components/NGOMatching";
+import OperationsAdvisorPanel from "./components/OperationsAdvisorPanel";
 import SavedReportsModal from "./components/SavedReportsModal";
 import ScenarioWalkthrough from "./components/ScenarioWalkthrough";
 import Sidebar from "./components/Sidebar";
@@ -29,6 +31,7 @@ export default function App() {
   const [authModalTab, setAuthModalTab] = useState("user");
   const [adminConsoleOpen, setAdminConsoleOpen] = useState(false);
   const [savedModalOpen, setSavedModalOpen] = useState(false);
+  const [adminAdvisorOpen, setAdminAdvisorOpen] = useState(false);
 
   const [dashboard, setDashboard] = useState(null);
   const [institutions, setInstitutions] = useState([]);
@@ -438,7 +441,7 @@ export default function App() {
           onUpdateStock={handleUpdateStock}
           onAddStock={handleAddStock}
           onSaveSnapshot={handleSaveSnapshot}
-          onAskAdvisor={(q) => api.askAdvisor(q)}
+          onAskAdvisor={(q, provider, model) => api.askAdvisor(q, provider, model)}
         />
         {sharedModals}
       </div>
@@ -479,6 +482,13 @@ export default function App() {
               institutions, ML metrics, NGO audit trail, and system policies.
             </span>
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => setAdminAdvisorOpen((v) => !v)}
+                className="inline-flex items-center gap-1 rounded-lg border border-emerald-400 bg-emerald-50 px-3 py-1 font-semibold text-forest-900 hover:bg-emerald-100"
+              >
+                <Bot className="h-3.5 w-3.5 text-emerald-700" />
+                {adminAdvisorOpen ? "Close AI Advisor" : "AI Advisor (19 Models)"}
+              </button>
               <button
                 onClick={handleSaveSnapshot}
                 className="rounded-lg border border-indigo-300 bg-white px-3 py-1 font-semibold text-indigo-900 hover:bg-indigo-100"
@@ -563,6 +573,26 @@ export default function App() {
           {activeTab === "analytics" && <AnalyticsImpact analytics={analytics} />}
         </main>
       </div>
+
+      {/* Admin Floating / Toggleable AI Advisor Drawer */}
+      {adminAdvisorOpen && (
+        <div className="fixed bottom-5 right-5 z-40 w-[360px] max-w-[calc(100vw-2rem)] shadow-2xl">
+          <div className="relative">
+            <button
+              onClick={() => setAdminAdvisorOpen(false)}
+              title="Close AI Advisor"
+              className="absolute right-2 top-2 z-10 rounded-lg bg-white/10 p-1 text-white hover:bg-white/20"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <OperationsAdvisorPanel
+              session={session}
+              heightClass="h-[520px]"
+              onAskAdvisor={(q, provider, model) => api.askAdvisor(q, provider, model)}
+            />
+          </div>
+        </div>
+      )}
       {sharedModals}
     </div>
   );

@@ -1020,6 +1020,8 @@ class SaveReportRequest(BaseModel):
 
 class AdvisorRequest(BaseModel):
     question: str
+    provider: Optional[str] = None
+    model: Optional[str] = None
 
 
 @app.get("/api/session")
@@ -1261,7 +1263,13 @@ def advisor_endpoint(req: AdvisorRequest, request: Request):
         "available_for_ngo": len([s for s in surp if s["redistribution_status"] == "Available"]),
         "expiring_items": [i["item_name"] for i in inv if i["days_until_expiry"] <= 2],
     }
-    res = ask_operations_advisor(req.question, ctx, cfg)
+    res = ask_operations_advisor(
+        req.question,
+        ctx,
+        cfg,
+        requested_provider=req.provider,
+        requested_model=req.model,
+    )
     actor = sess.get("name", "Guest") if sess else "Guest"
     role = sess.get("role", "guest") if sess else "guest"
     append_usage_log("AI Advisor", actor, role, req.question[:90], res.get("mode"))
