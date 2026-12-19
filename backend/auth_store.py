@@ -42,9 +42,9 @@ _load_local_dotenv()
 
 PROVIDER_MODELS = {
     "gemini": [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-2.0-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-flash-lite-latest",
     ],
     "groq": [
         "llama-3.3-70b-versatile",
@@ -73,7 +73,7 @@ def _default_config() -> dict:
         "require_user_login": os.environ.get("REQUIRE_USER_LOGIN", "").lower() in ("1", "true", "yes"),
         "allow_guest_access": os.environ.get("ALLOW_GUEST_ACCESS", "true").lower() not in ("0", "false", "no"),
         "default_provider": os.environ.get("DEFAULT_PROVIDER", "gemini"),
-        "default_model": os.environ.get("DEFAULT_MODEL", "gemini-2.5-flash"),
+        "default_model": os.environ.get("DEFAULT_MODEL", "gemini-3.5-flash-lite"),
         "api_keys": {
             "gemini": os.environ.get("GEMINI_API_KEY", "").strip(),
             "groq": os.environ.get("GROQ_API_KEY", "").strip(),
@@ -266,7 +266,7 @@ def build_public_session(session: Optional[dict], cfg: Optional[dict] = None) ->
         "serverEngine": {
             "configured": bool(active_key),
             "provider": active_provider,
-            "model": cfg.get("default_model", "gemini-2.5-flash"),
+            "model": cfg.get("default_model", "gemini-3.5-flash-lite"),
         },
         "providerModels": PROVIDER_MODELS,
     }
@@ -330,7 +330,7 @@ def verify_provider_key(provider: str, api_key: str) -> dict:
 
 def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> dict:
     provider = cfg.get("default_provider", "gemini")
-    model = cfg.get("default_model", "gemini-2.5-flash")
+    model = cfg.get("default_model", "gemini-3.5-flash-lite")
     api_key = (cfg.get("api_keys") or {}).get(provider, "").strip()
 
     system_prompt = (
@@ -343,21 +343,26 @@ def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> d
     if api_key:
         try:
             if provider == "gemini":
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
-                body = json.dumps(
-                    {
-                        "contents": [
-                            {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
-                        ]
-                    }
-                ).encode("utf-8")
-                req = urllib.request.Request(
-                    url, data=body, headers={"Content-Type": "application/json"}, method="POST"
-                )
-                with urllib.request.urlopen(req, timeout=12) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    answer = data["candidates"][0]["content"]["parts"][0]["text"]
-                    return {"answer": answer, "mode": f"live-{provider}"}
+                candidates = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]))
+                for candidate_model in candidates:
+                    try:
+                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(candidate_model)}:generateContent?key={urllib.parse.quote(api_key)}"
+                        body = json.dumps(
+                            {
+                                "contents": [
+                                    {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
+                                ]
+                            }
+                        ).encode("utf-8")
+                        req = urllib.request.Request(
+                            url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+                        )
+                        with urllib.request.urlopen(req, timeout=18) as resp:
+                            data = json.loads(resp.read().decode("utf-8"))
+                            answer = data["candidates"][0]["content"]["parts"][0]["text"]
+                            return {"answer": answer, "mode": f"live-{provider}"}
+                    except Exception:
+                        continue
             if provider in ("groq", "openrouter"):
                 endpoint = (
                     "https://api.groq.com/openai/v1/chat/completions"

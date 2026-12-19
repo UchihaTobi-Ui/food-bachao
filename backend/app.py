@@ -1153,7 +1153,7 @@ def get_admin_config(request: Request):
     keys = cfg.get("api_keys", {})
     return {
         "defaultProvider": cfg.get("default_provider", "gemini"),
-        "defaultModel": cfg.get("default_model", "gemini-2.5-flash"),
+        "defaultModel": cfg.get("default_model", "gemini-3.5-flash-lite"),
         "googleClientId": cfg.get("google_client_id", ""),
         "adminEmails": cfg.get("admin_emails", []),
         "requireUserLogin": bool(cfg.get("require_user_login", False)),

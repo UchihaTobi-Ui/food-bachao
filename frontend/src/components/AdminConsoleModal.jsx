@@ -6,7 +6,7 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
   const [tab, setTab] = useState("keys");
   const [cfg, setCfg] = useState(null);
   const [defaultProvider, setDefaultProvider] = useState("gemini");
-  const [defaultModel, setDefaultModel] = useState("gemini-2.5-flash");
+  const [defaultModel, setDefaultModel] = useState("gemini-3.5-flash-lite");
   const [apiKeys, setApiKeys] = useState({ gemini: "", groq: "", openrouter: "" });
   const [clearKeys, setClearKeys] = useState({});
   const [googleClientId, setGoogleClientId] = useState("");
@@ -23,7 +23,7 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
       const data = await api.getAdminConfig();
       setCfg(data);
       setDefaultProvider(data.defaultProvider || "gemini");
-      setDefaultModel(data.defaultModel || "gemini-2.5-flash");
+      setDefaultModel(data.defaultModel || "gemini-3.5-flash-lite");
       setGoogleClientId(data.googleClientId || "");
       setAdminEmailsText((data.adminEmails || []).join(", "));
       setRequireUserLogin(Boolean(data.requireUserLogin));
