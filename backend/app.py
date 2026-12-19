@@ -1,7 +1,6 @@
 import math
 import os
 import secrets
-import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -11,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from db import get_database_status, open_raw_connection
 from auth_store import (
     PROVIDER_MODELS,
     append_usage_log,
@@ -61,22 +61,20 @@ app.add_middleware(
 )
 
 
-def _raw_conn():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+_DB_INITIALIZED = False
 
 
 def get_conn():
-    if not DB_PATH.exists():
+    global _DB_INITIALIZED
+    if not _DB_INITIALIZED:
         init_db()
-    return _raw_conn()
+    return open_raw_connection()
 
 
 def init_db(force_reset: bool = False):
-    conn = _raw_conn()
-    cur = conn.cursor()
+    global _DB_INITIALIZED
+    conn = open_raw_connection()
+    is_pg = conn.is_pg
 
     if force_reset:
         for table in [
@@ -89,9 +87,9 @@ def init_db(force_reset: bool = False):
             "activity_logs",
             "daily_trends",
         ]:
-            cur.execute(f"DROP TABLE IF EXISTS {table}")
+            conn.execute(f"DROP TABLE IF EXISTS {table}")
 
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS institutions (
             id TEXT PRIMARY KEY,
@@ -105,7 +103,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS ngos (
             id TEXT PRIMARY KEY,
@@ -124,7 +122,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS inventory (
             id TEXT PRIMARY KEY,
@@ -138,7 +136,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS production_logs (
             id TEXT PRIMARY KEY,
@@ -156,7 +154,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS surplus_batches (
             id TEXT PRIMARY KEY,
@@ -178,7 +176,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS prediction_history (
             id TEXT PRIMARY KEY,
@@ -195,7 +193,7 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
+    conn.execute(
         """
         CREATE TABLE IF NOT EXISTS daily_trends (
             date TEXT PRIMARY KEY,
@@ -205,10 +203,11 @@ def init_db(force_reset: bool = False):
         )
         """
     )
-    cur.execute(
-        """
+    id_col = "id SERIAL PRIMARY KEY" if is_pg else "id INTEGER PRIMARY KEY AUTOINCREMENT"
+    conn.execute(
+        f"""
         CREATE TABLE IF NOT EXISTS activity_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            {id_col},
             timestamp TEXT,
             actor TEXT,
             action TEXT,
@@ -217,35 +216,56 @@ def init_db(force_reset: bool = False):
         """
     )
 
-    existing = cur.execute("SELECT COUNT(*) FROM institutions").fetchone()[0]
+    existing = conn.scalar("SELECT COUNT(*) FROM institutions") or 0
     if existing == 0:
-        cur.executemany(
-            "INSERT INTO institutions VALUES (:id, :name, :type, :location, :lat, :lng, :daily_capacity_meals, :contact)",
-            INSTITUTIONS,
+        conn.executemany(
+            "INSERT INTO institutions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["name"], r["type"], r["location"], r["lat"], r["lng"], r["daily_capacity_meals"], r["contact"])
+                for r in INSTITUTIONS
+            ],
         )
-        cur.executemany(
-            "INSERT INTO ngos VALUES (:id, :name, :type, :location, :lat, :lng, :capacity_kg, :accepted_types, :operating_hours, :verified, :meals_served_total, :rating, :phone)",
-            NGOS,
+        conn.executemany(
+            "INSERT INTO ngos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["name"], r["type"], r["location"], r["lat"], r["lng"], r["capacity_kg"], r["accepted_types"], r["operating_hours"], r["verified"], r["meals_served_total"], r["rating"], r["phone"])
+                for r in NGOS
+            ],
         )
-        cur.executemany(
-            "INSERT INTO inventory VALUES (:id, :institution_id, :item_name, :category, :quantity_kg, :min_threshold_kg, :storage_type, :expiry_date)",
-            build_seed_inventory(),
+        conn.executemany(
+            "INSERT INTO inventory VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["institution_id"], r["item_name"], r["category"], r["quantity_kg"], r["min_threshold_kg"], r["storage_type"], r["expiry_date"])
+                for r in build_seed_inventory()
+            ],
         )
-        cur.executemany(
-            "INSERT INTO production_logs VALUES (:id, :institution_id, :food_item, :meal_slot, :food_type, :prepared_kg, :expected_meals, :meals_served, :consumed_kg, :remaining_kg, :holding_temp_c, :prepared_at)",
-            build_seed_production(),
+        conn.executemany(
+            "INSERT INTO production_logs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["institution_id"], r["food_item"], r["meal_slot"], r["food_type"], r["prepared_kg"], r["expected_meals"], r["meals_served"], r["consumed_kg"], r["remaining_kg"], r["holding_temp_c"], r["prepared_at"])
+                for r in build_seed_production()
+            ],
         )
-        cur.executemany(
-            "INSERT INTO surplus_batches VALUES (:id, :production_id, :institution_id, :food_item, :food_type, :quantity_kg, :estimated_meals, :safety_status, :redistribution_status, :holding_temp_c, :hours_since_prep, :verifier_name, :fssai_notes, :matched_ngo_id, :pickup_deadline, :created_at)",
-            build_seed_surplus(),
+        conn.executemany(
+            "INSERT INTO surplus_batches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["production_id"], r["institution_id"], r["food_item"], r["food_type"], r["quantity_kg"], r["estimated_meals"], r["safety_status"], r["redistribution_status"], r["holding_temp_c"], r["hours_since_prep"], r["verifier_name"], r["fssai_notes"], r["matched_ngo_id"], r["pickup_deadline"], r["created_at"])
+                for r in build_seed_surplus()
+            ],
         )
-        cur.executemany(
-            "INSERT INTO prediction_history VALUES (:id, :institution_id, :target_date, :meal_slot, :expected_attendance, :predicted_meals, :suggested_prep_meals, :actual_meals, :predicted_kg, :actual_kg, :accuracy_pct)",
-            build_seed_predictions(),
+        conn.executemany(
+            "INSERT INTO prediction_history VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                (r["id"], r["institution_id"], r["target_date"], r["meal_slot"], r["expected_attendance"], r["predicted_meals"], r["suggested_prep_meals"], r["actual_meals"], r["predicted_kg"], r["actual_kg"], r["accuracy_pct"])
+                for r in build_seed_predictions()
+            ],
         )
-        cur.executemany(
-            "INSERT INTO daily_trends VALUES (:date, :wasted_kg, :prevented_kg, :redistributed_kg)",
-            build_daily_trends(),
+        conn.executemany(
+            "INSERT INTO daily_trends VALUES (?, ?, ?, ?)",
+            [
+                (r["date"], r["wasted_kg"], r["prevented_kg"], r["redistributed_kg"])
+                for r in build_daily_trends()
+            ],
         )
         now_str = datetime.now().strftime("%H:%M")
         seed_activities = [
@@ -254,16 +274,20 @@ def init_db(force_reset: bool = False):
             (now_str, "A. Sen (Bengal FPU)", "DON-2026-1039 (32.0 kg Grade-B Produce) assigned to Feeding India — New Town Hub", "redistribution"),
             (now_str, "R. Chatterjee (TMSL)", "9.5 kg over-held curd rice routed to GreenLoop Compost & Biogas (SWM Rules 2026)", "safety"),
         ]
-        cur.executemany(
+        conn.executemany(
             "INSERT INTO activity_logs (timestamp, actor, action, category) VALUES (?, ?, ?, ?)",
             seed_activities,
         )
 
     conn.commit()
     conn.close()
+    _DB_INITIALIZED = True
 
 
-init_db()
+try:
+    init_db()
+except Exception:
+    _DB_INITIALIZED = False
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -926,8 +950,155 @@ def reset_demo(request: Request):
     init_db(force_reset=True)
     sess = get_request_session(request)
     actor = sess.get("name", "System") if sess else "Demo Operator"
-    append_usage_log("Reset Demo", actor, sess.get("role", "guest") if sess else "guest", "Reset SQLite ecosystem data")
+    append_usage_log("Reset Demo", actor, sess.get("role", "guest") if sess else "guest", "Reset ecosystem database")
     return {"status": "reset_complete"}
+
+
+@app.get("/api/db/status")
+def db_status():
+    return get_database_status()
+
+
+class InstitutionCreate(BaseModel):
+    name: str
+    type: str = "College Canteen"
+    location: str
+    lat: float = 22.576
+    lng: float = 88.433
+    daily_capacity_meals: int = 500
+    contact: str
+
+
+class NGOCreate(BaseModel):
+    name: str
+    type: str = "Food Redistribution NGO"
+    location: str
+    lat: float = 22.575
+    lng: float = 88.425
+    capacity_kg: float = 50.0
+    accepted_types: str = "Cooked Meals,Dry Rations"
+    operating_hours: str = "08:00 - 21:00"
+    phone: str
+    verified: bool = True
+
+
+class DailyTrendUpsert(BaseModel):
+    date: str
+    wasted_kg: float
+    prevented_kg: float
+    redistributed_kg: float
+
+
+@app.post("/api/admin/institutions")
+def create_institution(req: InstitutionCreate, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    slug = "".join(ch for ch in req.name.upper() if ch.isalnum())[:8] or "UNIT"
+    inst_id = f"{slug}-{secrets.token_hex(2).upper()}"
+    conn.execute(
+        "INSERT INTO institutions VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (inst_id, req.name.strip(), req.type.strip(), req.location.strip(), req.lat, req.lng, req.daily_capacity_meals, req.contact.strip()),
+    )
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Added new institution: {req.name} ({inst_id})", "admin")
+    conn.commit()
+    conn.close()
+    append_usage_log("Add Institution", sess.get("name", "Admin"), "admin", req.name)
+    return {"id": inst_id, "name": req.name}
+
+
+@app.delete("/api/admin/institutions/{inst_id}")
+def delete_institution(inst_id: str, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    conn.execute("DELETE FROM institutions WHERE id = ?", (inst_id,))
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Removed institution {inst_id}", "admin")
+    conn.commit()
+    conn.close()
+    return {"ok": True}
+
+
+@app.post("/api/admin/ngos")
+def create_ngo(req: NGOCreate, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    ngo_id = f"NGO-{secrets.token_hex(2).upper()}"
+    conn.execute(
+        "INSERT INTO ngos VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            ngo_id,
+            req.name.strip(),
+            req.type.strip(),
+            req.location.strip(),
+            req.lat,
+            req.lng,
+            req.capacity_kg,
+            req.accepted_types.strip(),
+            req.operating_hours.strip(),
+            1 if req.verified else 0,
+            0,
+            5.0,
+            req.phone.strip(),
+        ),
+    )
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Registered new partner NGO: {req.name} ({ngo_id})", "admin")
+    conn.commit()
+    conn.close()
+    append_usage_log("Add NGO", sess.get("name", "Admin"), "admin", req.name)
+    return {"id": ngo_id, "name": req.name}
+
+
+@app.delete("/api/admin/ngos/{ngo_id}")
+def delete_ngo(ngo_id: str, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    conn.execute("DELETE FROM ngos WHERE id = ?", (ngo_id,))
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Removed NGO partner {ngo_id}", "admin")
+    conn.commit()
+    conn.close()
+    return {"ok": True}
+
+
+@app.delete("/api/admin/inventory/{item_id}")
+def delete_inventory(item_id: str, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    conn.execute("DELETE FROM inventory WHERE id = ?", (item_id,))
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Removed inventory item {item_id}", "admin")
+    conn.commit()
+    conn.close()
+    return {"ok": True}
+
+
+@app.delete("/api/admin/surplus/{batch_id}")
+def delete_surplus(batch_id: str, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    conn.execute("DELETE FROM surplus_batches WHERE id = ?", (batch_id,))
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Removed surplus batch {batch_id}", "admin")
+    conn.commit()
+    conn.close()
+    return {"ok": True}
+
+
+@app.post("/api/admin/trends")
+def upsert_trend(req: DailyTrendUpsert, request: Request):
+    sess, _ = _require_admin(request)
+    conn = get_conn()
+    existing = conn.execute("SELECT date FROM daily_trends WHERE date = ?", (req.date.strip(),)).fetchone()
+    if existing:
+        conn.execute(
+            "UPDATE daily_trends SET wasted_kg = ?, prevented_kg = ?, redistributed_kg = ? WHERE date = ?",
+            (req.wasted_kg, req.prevented_kg, req.redistributed_kg, req.date.strip()),
+        )
+    else:
+        conn.execute(
+            "INSERT INTO daily_trends VALUES (?, ?, ?, ?)",
+            (req.date.strip(), req.wasted_kg, req.prevented_kg, req.redistributed_kg),
+        )
+    log_activity(conn, f"Admin ({sess.get('name', 'Admin')})", f"Updated daily trend record for {req.date}", "admin")
+    conn.commit()
+    conn.close()
+    return {"ok": True, "date": req.date.strip()}
 
 
 # --- Auth, Google Sign-In, Admin Console, Saved Reports & AI Advisor ---

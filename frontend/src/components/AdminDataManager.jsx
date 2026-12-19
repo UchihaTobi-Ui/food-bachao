@@ -1,0 +1,516 @@
+import { useState } from "react";
+import {
+  Building2,
+  Database,
+  HeartHandshake,
+  PlusCircle,
+  Trash2,
+  TrendingUp,
+} from "lucide-react";
+
+export default function AdminDataManager({
+  session,
+  institutions,
+  ngos,
+  onCreateInstitution,
+  onDeleteInstitution,
+  onCreateNGO,
+  onDeleteNGO,
+  onUpsertTrend,
+  onOpenSignIn,
+}) {
+  const isAdmin = session?.user?.role === "admin";
+  const dbInfo = session?.database || {};
+  const [subTab, setSubTab] = useState("institutions"); // "institutions" | "ngos" | "trends"
+
+  const [instForm, setInstForm] = useState({
+    name: "",
+    type: "College Canteen",
+    location: "Salt Lake, Kolkata",
+    lat: 22.578,
+    lng: 88.429,
+    daily_capacity_meals: 600,
+    contact: "",
+  });
+
+  const [ngoForm, setNgoForm] = useState({
+    name: "",
+    type: "Food Redistribution NGO",
+    location: "Salt Lake, Kolkata",
+    lat: 22.574,
+    lng: 88.424,
+    capacity_kg: 50,
+    accepted_types: "Cooked Meals,Dry Rations",
+    operating_hours: "08:00 - 21:00",
+    phone: "",
+    verified: true,
+  });
+
+  const [trendForm, setTrendForm] = useState({
+    date: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit" }),
+    prevented_kg: 185,
+    redistributed_kg: 128,
+    wasted_kg: 44,
+  });
+
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const handleInstSubmit = async (e) => {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setBusy(true);
+    try {
+      const res = await onCreateInstitution({
+        ...instForm,
+        lat: Number(instForm.lat),
+        lng: Number(instForm.lng),
+        daily_capacity_meals: Number(instForm.daily_capacity_meals),
+      });
+      setMsg(`Added institution ${res.name} (${res.id})`);
+      setInstForm({ ...instForm, name: "", contact: "" });
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleNgoSubmit = async (e) => {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setBusy(true);
+    try {
+      const res = await onCreateNGO({
+        ...ngoForm,
+        lat: Number(ngoForm.lat),
+        lng: Number(ngoForm.lng),
+        capacity_kg: Number(ngoForm.capacity_kg),
+      });
+      setMsg(`Registered partner ${res.name} (${res.id})`);
+      setNgoForm({ ...ngoForm, name: "", phone: "" });
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTrendSubmit = async (e) => {
+    e.preventDefault();
+    setMsg("");
+    setErr("");
+    setBusy(true);
+    try {
+      await onUpsertTrend({
+        date: trendForm.date,
+        prevented_kg: Number(trendForm.prevented_kg),
+        redistributed_kg: Number(trendForm.redistributed_kg),
+        wasted_kg: Number(trendForm.wasted_kg),
+      });
+      setMsg(`Saved daily trend metrics for ${trendForm.date}`);
+    } catch (error) {
+      setErr(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-forest-950 dark:text-white">
+            Database &amp; Admin Data Manager
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-300">
+            Add or remove participating institutions, verified NGOs, and daily trend records
+            directly in the database
+          </p>
+        </div>
+
+        <div
+          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+            dbInfo.engine === "postgres"
+              ? "border-emerald-300 bg-emerald-50 text-forest-900"
+              : "border-amber-300 bg-amber-50 text-amber-900"
+          }`}
+        >
+          <Database className="h-4 w-4" />
+          <span>{dbInfo.label || "Checking database..."}</span>
+        </div>
+      </div>
+
+      {!isAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950">
+          <span>
+            <strong>Admin sign-in required:</strong> Adding or deleting database records
+            requires an authenticated Admin session.
+          </span>
+          <button
+            onClick={() => onOpenSignIn("admin")}
+            className="rounded-xl bg-indigo-600 px-3.5 py-2 font-semibold text-white hover:bg-indigo-700"
+          >
+            Sign In as Admin
+          </button>
+        </div>
+      )}
+
+      {dbInfo.engine === "sqlite-ephemeral" && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+          <strong>Note:</strong> Currently running on temporary serverless SQLite (
+          <code>/tmp</code>). Connect a PostgreSQL database (<code>DATABASE_URL</code> /
+          Neon Postgres on Vercel) so newly added records persist permanently across all
+          redeployments and cold starts.
+        </div>
+      )}
+
+      {msg && (
+        <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-forest-900">
+          ✓ {msg}
+        </div>
+      )}
+      {err && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-800">
+          ✕ {err}
+        </div>
+      )}
+
+      {/* Sub-navigation Tabs */}
+      <div className="flex flex-wrap gap-2 rounded-2xl border border-emerald-900/10 bg-white p-2 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+        {[
+          {
+            id: "institutions",
+            label: `Institutions (${institutions.length})`,
+            icon: Building2,
+          },
+          { id: "ngos", label: `NGOs & Compost (${ngos.length})`, icon: HeartHandshake },
+          { id: "trends", label: "Daily Impact Entry", icon: TrendingUp },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setSubTab(t.id)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                subTab === t.id
+                  ? "bg-forest-900 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-emerald-50 dark:text-slate-300"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Institutions Tab */}
+      {subTab === "institutions" && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <form onSubmit={handleInstSubmit} className="card-surface space-y-3 p-5 lg:col-span-5">
+            <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
+              Add New Institution / Kitchen
+            </h2>
+            <input
+              required
+              placeholder="Institution name (e.g., Jadavpur Hostel Mess)"
+              value={instForm.name}
+              onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <select
+                value={instForm.type}
+                onChange={(e) => setInstForm({ ...instForm, type: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option>College Canteen</option>
+                <option>Hostel Mess</option>
+                <option>Food Processing Unit</option>
+                <option>Institutional Caterer</option>
+                <option>Hotel / Banquet</option>
+              </select>
+              <input
+                type="number"
+                min="50"
+                placeholder="Daily meals cap"
+                value={instForm.daily_capacity_meals}
+                onChange={(e) =>
+                  setInstForm({ ...instForm, daily_capacity_meals: e.target.value })
+                }
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <input
+              required
+              placeholder="Location (e.g., Sector V, Salt Lake, Kolkata)"
+              value={instForm.location}
+              onChange={(e) => setInstForm({ ...instForm, location: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                type="number"
+                step="0.0001"
+                placeholder="Latitude"
+                value={instForm.lat}
+                onChange={(e) => setInstForm({ ...instForm, lat: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+              <input
+                type="number"
+                step="0.0001"
+                placeholder="Longitude"
+                value={instForm.lng}
+                onChange={(e) => setInstForm({ ...instForm, lng: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <input
+              required
+              placeholder="Contact person & role"
+              value={instForm.contact}
+              onChange={(e) => setInstForm({ ...instForm, contact: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <button
+              type="submit"
+              disabled={busy || !isAdmin}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 disabled:opacity-50"
+            >
+              <PlusCircle className="h-4 w-4 text-emerald-300" />
+              Add Institution
+            </button>
+          </form>
+
+          <div className="card-surface overflow-x-auto p-5 lg:col-span-7">
+            <h2 className="mb-3 font-display text-base font-bold text-forest-950 dark:text-white">
+              Registered Institutions
+            </h2>
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                  <th className="py-2 pr-2">Name / ID</th>
+                  <th className="py-2 px-2">Type</th>
+                  <th className="py-2 px-2">Meals/day</th>
+                  <th className="py-2 pl-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {institutions.map((i) => (
+                  <tr key={i.id}>
+                    <td className="py-2.5 pr-2">
+                      <p className="font-semibold text-slate-900 dark:text-white">{i.name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {i.id} · {i.location}
+                      </p>
+                    </td>
+                    <td className="py-2.5 px-2 text-slate-600 dark:text-slate-300">{i.type}</td>
+                    <td className="py-2.5 px-2 font-medium">{i.daily_capacity_meals}</td>
+                    <td className="py-2.5 pl-2 text-right">
+                      <button
+                        disabled={!isAdmin}
+                        onClick={() => onDeleteInstitution(i.id)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                        title="Remove institution"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* NGOs Tab */}
+      {subTab === "ngos" && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <form onSubmit={handleNgoSubmit} className="card-surface space-y-3 p-5 lg:col-span-5">
+            <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
+              Register New NGO / Compost Partner
+            </h2>
+            <input
+              required
+              placeholder="Partner NGO name"
+              value={ngoForm.name}
+              onChange={(e) => setNgoForm({ ...ngoForm, name: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <select
+                value={ngoForm.type}
+                onChange={(e) => setNgoForm({ ...ngoForm, type: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option>Food Redistribution NGO</option>
+                <option>Volunteer Redistribution Network</option>
+                <option>Community Kitchen Partner</option>
+                <option>SWM 2026 Organic Processing Partner</option>
+              </select>
+              <input
+                type="number"
+                min="5"
+                placeholder="Capacity (kg)"
+                value={ngoForm.capacity_kg}
+                onChange={(e) => setNgoForm({ ...ngoForm, capacity_kg: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <input
+              required
+              placeholder="Location"
+              value={ngoForm.location}
+              onChange={(e) => setNgoForm({ ...ngoForm, location: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <input
+              required
+              placeholder="Accepted types (comma separated)"
+              value={ngoForm.accepted_types}
+              onChange={(e) => setNgoForm({ ...ngoForm, accepted_types: e.target.value })}
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <input
+                required
+                placeholder="Phone (+91 ...)"
+                value={ngoForm.phone}
+                onChange={(e) => setNgoForm({ ...ngoForm, phone: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+              <input
+                placeholder="Operating hours"
+                value={ngoForm.operating_hours}
+                onChange={(e) => setNgoForm({ ...ngoForm, operating_hours: e.target.value })}
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={busy || !isAdmin}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 disabled:opacity-50"
+            >
+              <PlusCircle className="h-4 w-4 text-emerald-300" />
+              Register Partner
+            </button>
+          </form>
+
+          <div className="card-surface overflow-x-auto p-5 lg:col-span-7">
+            <h2 className="mb-3 font-display text-base font-bold text-forest-950 dark:text-white">
+              Verified Partners Directory
+            </h2>
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
+                  <th className="py-2 pr-2">Partner</th>
+                  <th className="py-2 px-2">Capacity</th>
+                  <th className="py-2 px-2">Hours</th>
+                  <th className="py-2 pl-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {ngos.map((n) => (
+                  <tr key={n.id}>
+                    <td className="py-2.5 pr-2">
+                      <p className="font-semibold text-slate-900 dark:text-white">{n.name}</p>
+                      <p className="text-[11px] text-slate-500">
+                        {n.id} · {n.location}
+                      </p>
+                    </td>
+                    <td className="py-2.5 px-2 font-medium">{n.capacity_kg} kg</td>
+                    <td className="py-2.5 px-2 text-xs text-slate-600">{n.operating_hours}</td>
+                    <td className="py-2.5 pl-2 text-right">
+                      <button
+                        disabled={!isAdmin}
+                        onClick={() => onDeleteNGO(n.id)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                        title="Remove partner"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Daily Trend Entry Tab */}
+      {subTab === "trends" && (
+        <form onSubmit={handleTrendSubmit} className="card-surface max-w-xl space-y-3 p-5">
+          <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
+            Add / Update Daily Sustainability Metrics
+          </h2>
+          <p className="text-xs text-slate-500">
+            Updates the 14-day waste prevention, redistribution, and residual waste chart on
+            the Admin Dashboard.
+          </p>
+          <input
+            required
+            placeholder="Date label (e.g., Dec 19)"
+            value={trendForm.date}
+            onChange={(e) => setTrendForm({ ...trendForm, date: e.target.value })}
+            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+          />
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                Prevented (kg)
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                value={trendForm.prevented_kg}
+                onChange={(e) => setTrendForm({ ...trendForm, prevented_kg: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                Redistributed (kg)
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                value={trendForm.redistributed_kg}
+                onChange={(e) =>
+                  setTrendForm({ ...trendForm, redistributed_kg: e.target.value })
+                }
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                Wasted (kg)
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                value={trendForm.wasted_kg}
+                onChange={(e) => setTrendForm({ ...trendForm, wasted_kg: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={busy || !isAdmin}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 py-2.5 text-sm font-semibold text-white hover:bg-forest-800 disabled:opacity-50"
+          >
+            <PlusCircle className="h-4 w-4 text-emerald-300" />
+            Save Daily Metric
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

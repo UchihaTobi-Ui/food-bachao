@@ -11,6 +11,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
+from db import get_database_status, kv_get, kv_set
+
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
 IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
@@ -124,35 +126,46 @@ def _default_config() -> dict:
 
 def load_config() -> dict:
     base = _default_config()
-    target = CONFIG_FILE if CONFIG_FILE.exists() else SEED_CONFIG_FILE
-    if target.exists():
+    raw_pg = kv_get("auth_config")
+    saved = None
+    if raw_pg:
         try:
-            saved = json.loads(target.read_text(encoding="utf-8"))
-            merged = {**base, **saved}
-            merged["session_secret"] = os.environ.get("SESSION_SECRET") or saved.get("session_secret") or base["session_secret"]
-            merged["google_client_id"] = os.environ.get("GOOGLE_CLIENT_ID") or saved.get("google_client_id") or base["google_client_id"]
-            merged["api_keys"] = {
-                "gemini": os.environ.get("GEMINI_API_KEY") or (saved.get("api_keys") or {}).get("gemini") or base["api_keys"]["gemini"],
-                "groq": os.environ.get("GROQ_API_KEY") or (saved.get("api_keys") or {}).get("groq") or base["api_keys"]["groq"],
-                "openrouter": os.environ.get("OPENROUTER_API_KEY") or (saved.get("api_keys") or {}).get("openrouter") or base["api_keys"]["openrouter"],
-            }
-            merged["admin_emails"] = base["admin_emails"] or [
-                str(e).strip().lower()
-                for e in (saved.get("admin_emails") or [])
-                if str(e).strip()
-            ]
-            merged["usage_log"] = (saved.get("usage_log") or [])[:100]
-            return merged
+            saved = json.loads(raw_pg)
         except Exception:
-            pass
+            saved = None
+    if saved is None:
+        target = CONFIG_FILE if CONFIG_FILE.exists() else SEED_CONFIG_FILE
+        if target.exists():
+            try:
+                saved = json.loads(target.read_text(encoding="utf-8"))
+            except Exception:
+                saved = None
+    if saved is not None:
+        merged = {**base, **saved}
+        merged["session_secret"] = os.environ.get("SESSION_SECRET") or saved.get("session_secret") or base["session_secret"]
+        merged["google_client_id"] = os.environ.get("GOOGLE_CLIENT_ID") or saved.get("google_client_id") or base["google_client_id"]
+        merged["api_keys"] = {
+            "gemini": os.environ.get("GEMINI_API_KEY") or (saved.get("api_keys") or {}).get("gemini") or base["api_keys"]["gemini"],
+            "groq": os.environ.get("GROQ_API_KEY") or (saved.get("api_keys") or {}).get("groq") or base["api_keys"]["groq"],
+            "openrouter": os.environ.get("OPENROUTER_API_KEY") or (saved.get("api_keys") or {}).get("openrouter") or base["api_keys"]["openrouter"],
+        }
+        merged["admin_emails"] = base["admin_emails"] or [
+            str(e).strip().lower()
+            for e in (saved.get("admin_emails") or [])
+            if str(e).strip()
+        ]
+        merged["usage_log"] = (saved.get("usage_log") or [])[:100]
+        return merged
     save_config(base)
     return base
 
 
 def save_config(cfg: dict) -> None:
+    serialized = json.dumps(cfg, indent=2)
+    kv_set("auth_config", serialized)
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        CONFIG_FILE.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        CONFIG_FILE.write_text(serialized, encoding="utf-8")
     except Exception:
         pass
 
@@ -312,10 +325,17 @@ def build_public_session(session: Optional[dict], cfg: Optional[dict] = None) ->
         },
         "providerModels": PROVIDER_MODELS,
         "modelCatalog": MODEL_CATALOG,
+        "database": get_database_status(),
     }
 
 
 def load_saved_reports() -> list:
+    raw_pg = kv_get("saved_reports")
+    if raw_pg:
+        try:
+            return json.loads(raw_pg)
+        except Exception:
+            pass
     if REPORTS_FILE.exists():
         try:
             return json.loads(REPORTS_FILE.read_text(encoding="utf-8"))
@@ -325,9 +345,11 @@ def load_saved_reports() -> list:
 
 
 def save_saved_reports(reports: list) -> None:
+    serialized = json.dumps(reports[:50], indent=2)
+    kv_set("saved_reports", serialized)
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        REPORTS_FILE.write_text(json.dumps(reports[:50], indent=2), encoding="utf-8")
+        REPORTS_FILE.write_text(serialized, encoding="utf-8")
     except Exception:
         pass
 

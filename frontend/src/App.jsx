@@ -3,6 +3,7 @@ import { Bot, X } from "lucide-react";
 import { api } from "./api";
 import AdminConsoleModal from "./components/AdminConsoleModal";
 import AdminDashboard from "./components/AdminDashboard";
+import AdminDataManager from "./components/AdminDataManager";
 import AIPrediction from "./components/AIPrediction";
 import AnalyticsImpact from "./components/AnalyticsImpact";
 import AuthModal from "./components/AuthModal";
@@ -265,6 +266,43 @@ export default function App() {
       await api.addInventory(payload);
       await refreshAll();
       notify("New ingredient added to inventory");
+    });
+
+  const handleCreateInstitution = (payload) =>
+    withAuthErrorHandling(async () => {
+      const res = await api.createInstitution(payload);
+      await refreshAll();
+      notify(`Institution added (${res.id})`);
+      return res;
+    });
+
+  const handleDeleteInstitution = (id) =>
+    withAuthErrorHandling(async () => {
+      await api.deleteInstitution(id);
+      await refreshAll();
+      notify(`Removed institution ${id}`);
+    });
+
+  const handleCreateNGO = (payload) =>
+    withAuthErrorHandling(async () => {
+      const res = await api.createNGO(payload);
+      await refreshAll();
+      notify(`Partner NGO registered (${res.id})`);
+      return res;
+    });
+
+  const handleDeleteNGO = (id) =>
+    withAuthErrorHandling(async () => {
+      await api.deleteNGO(id);
+      await refreshAll();
+      notify(`Removed partner NGO ${id}`);
+    });
+
+  const handleUpsertTrend = (payload) =>
+    withAuthErrorHandling(async () => {
+      await api.upsertTrend(payload);
+      await refreshAll();
+      notify(`Updated daily trend (${payload.date})`);
     });
 
   const handleSaveSnapshot = () =>
@@ -611,6 +649,19 @@ export default function App() {
               onFetchMatches={(id) => api.getSurplusMatches(id)}
               onAssignNGO={handleAssignNGO}
               onUpdateStatus={handleUpdateStatus}
+            />
+          )}
+          {activeTab === "database" && (
+            <AdminDataManager
+              session={session}
+              institutions={institutions}
+              ngos={ngos}
+              onCreateInstitution={handleCreateInstitution}
+              onDeleteInstitution={handleDeleteInstitution}
+              onCreateNGO={handleCreateNGO}
+              onDeleteNGO={handleDeleteNGO}
+              onUpsertTrend={handleUpsertTrend}
+              onOpenSignIn={openSignIn}
             />
           )}
           {activeTab === "analytics" && <AnalyticsImpact analytics={analytics} />}

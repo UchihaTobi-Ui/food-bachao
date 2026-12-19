@@ -61,4 +61,15 @@ export const api = {
     request(`/surplus/${id}/status`, { method: "POST", body: JSON.stringify({ status }) }),
   getAnalytics: () => request("/analytics"),
   resetDemo: () => request("/reset-demo", { method: "POST" }),
+  getDbStatus: () => request("/db/status"),
+  createInstitution: (body) =>
+    request("/admin/institutions", { method: "POST", body: JSON.stringify(body) }),
+  deleteInstitution: (id) => request(`/admin/institutions/${id}`, { method: "DELETE" }),
+  createNGO: (body) =>
+    request("/admin/ngos", { method: "POST", body: JSON.stringify(body) }),
+  deleteNGO: (id) => request(`/admin/ngos/${id}`, { method: "DELETE" }),
+  deleteInventory: (id) => request(`/admin/inventory/${id}`, { method: "DELETE" }),
+  deleteSurplus: (id) => request(`/admin/surplus/${id}`, { method: "DELETE" }),
+  upsertTrend: (body) =>
+    request("/admin/trends", { method: "POST", body: JSON.stringify(body) }),
 };

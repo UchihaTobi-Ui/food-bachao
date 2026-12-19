@@ -2,6 +2,7 @@ import {
   BarChart3,
   Brain,
   ChefHat,
+  Database,
   HeartHandshake,
   Home,
   LayoutDashboard,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { id: "predict", label: "AI Demand Predict", icon: Brain, badge: "ML" },
   { id: "surplus", label: "Surplus & FSSAI", icon: ShieldAlert, badge: "pendingVerify" },
   { id: "ngos", label: "NGO Redistribution", icon: HeartHandshake, badge: "activeDonations" },
+  { id: "database", label: "Manage Data (DB)", icon: Database, badge: null },
   { id: "analytics", label: "Impact & Scope", icon: BarChart3, badge: null },
 ];
 
