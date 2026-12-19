@@ -5,7 +5,6 @@ export const TEAM_INFO = {
   event: "SciX India Hackathon",
   category: "Engineering",
   team: "TORRENT",
-  members: ["Soham Gupta", "Bhaskar Yadav"],
   college: "Techno Main Salt Lake, Kolkata",
   roles: [
     { member: "Member 1", scope: "Frontend & UI/UX (React + Tailwind + Charts)" },

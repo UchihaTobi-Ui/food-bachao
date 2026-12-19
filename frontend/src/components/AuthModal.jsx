@@ -307,7 +307,7 @@ export default function AuthModal({
                     type="email"
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
-                    placeholder="bhaskar@gmail.com"
+                    placeholder="admin@institution.edu.in"
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                   />
                 </div>

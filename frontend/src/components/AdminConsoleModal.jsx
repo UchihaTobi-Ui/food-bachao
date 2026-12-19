@@ -283,7 +283,7 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
                     rows={2}
                     value={adminEmailsText}
                     onChange={(e) => setAdminEmailsText(e.target.value)}
-                    placeholder="bhaskar@gmail.com, soham@gmail.com"
+                    placeholder="admin@institution.edu.in, coordinator@ngo.org"
                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   />
                 </div>
