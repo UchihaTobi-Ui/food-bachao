@@ -47,9 +47,9 @@ PROVIDER_MODELS = {
         "gemini-flash-lite-latest",
     ],
     "groq": [
-        "llama-3.3-70b-versatile",
-        "llama-3.1-8b-instant",
-        "mixtral-8x7b-32768",
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
     ],
     "openrouter": [
         "google/gemini-2.0-flash-exp:free",
@@ -308,7 +308,7 @@ def verify_provider_key(provider: str, api_key: str) -> dict:
         if provider == "groq":
             req = urllib.request.Request(
                 "https://api.groq.com/openai/v1/models",
-                headers={"Authorization": f"Bearer {key}"},
+                headers={"Authorization": f"Bearer {key}", "User-Agent": "FoodBachao/1.0"},
                 method="GET",
             )
             with urllib.request.urlopen(req, timeout=8) as resp:
@@ -318,7 +318,7 @@ def verify_provider_key(provider: str, api_key: str) -> dict:
         if provider == "openrouter":
             req = urllib.request.Request(
                 "https://openrouter.ai/api/v1/models",
-                headers={"Authorization": f"Bearer {key}"},
+                headers={"Authorization": f"Bearer {key}", "User-Agent": "FoodBachao/1.0"},
                 method="GET",
             )
             with urllib.request.urlopen(req, timeout=8) as resp:
@@ -328,10 +328,69 @@ def verify_provider_key(provider: str, api_key: str) -> dict:
     return {"ok": False, "error": "Unsupported provider."}
 
 
+def _call_advisor_provider(provider: str, model: str, api_key: str, system_prompt: str, question: str) -> Optional[dict]:
+    if not api_key:
+        return None
+    if provider == "gemini":
+        candidates = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]))
+        for candidate_model in candidates:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(candidate_model)}:generateContent?key={urllib.parse.quote(api_key)}"
+                body = json.dumps(
+                    {
+                        "contents": [
+                            {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
+                        ]
+                    }
+                ).encode("utf-8")
+                req = urllib.request.Request(
+                    url, data=body, headers={"Content-Type": "application/json"}, method="POST"
+                )
+                with urllib.request.urlopen(req, timeout=18) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    answer = data["candidates"][0]["content"]["parts"][0]["text"]
+                    return {"answer": answer, "mode": "live-gemini"}
+            except Exception:
+                continue
+        return None
+
+    if provider in ("groq", "openrouter"):
+        endpoint = (
+            "https://api.groq.com/openai/v1/chat/completions"
+            if provider == "groq"
+            else "https://openrouter.ai/api/v1/chat/completions"
+        )
+        chosen_model = model if model in PROVIDER_MODELS.get(provider, []) else PROVIDER_MODELS[provider][0]
+        body = json.dumps(
+            {
+                "model": chosen_model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": question},
+                ],
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            endpoint,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "FoodBachao/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            answer = data["choices"][0]["message"]["content"]
+            return {"answer": answer, "mode": f"live-{provider}"}
+    return None
+
+
 def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> dict:
-    provider = cfg.get("default_provider", "gemini")
-    model = cfg.get("default_model", "gemini-3.5-flash-lite")
-    api_key = (cfg.get("api_keys") or {}).get(provider, "").strip()
+    primary_provider = cfg.get("default_provider", "gemini")
+    primary_model = cfg.get("default_model", "gemini-3.5-flash-lite")
+    keys = cfg.get("api_keys") or {}
 
     system_prompt = (
         "You are the Food Bachao Operations Advisor for Team TORRENT (SciX India Hackathon). "
@@ -340,59 +399,18 @@ def ask_operations_advisor(question: str, context_summary: dict, cfg: dict) -> d
         + json.dumps(context_summary)
     )
 
-    if api_key:
+    provider_order = list(dict.fromkeys([primary_provider, "groq", "gemini", "openrouter"]))
+    for p in provider_order:
+        key = keys.get(p, "").strip()
+        if not key:
+            continue
+        model = primary_model if p == primary_provider else PROVIDER_MODELS[p][0]
         try:
-            if provider == "gemini":
-                candidates = list(dict.fromkeys([model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]))
-                for candidate_model in candidates:
-                    try:
-                        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(candidate_model)}:generateContent?key={urllib.parse.quote(api_key)}"
-                        body = json.dumps(
-                            {
-                                "contents": [
-                                    {"role": "user", "parts": [{"text": f"{system_prompt}\n\nQuestion: {question}"}]}
-                                ]
-                            }
-                        ).encode("utf-8")
-                        req = urllib.request.Request(
-                            url, data=body, headers={"Content-Type": "application/json"}, method="POST"
-                        )
-                        with urllib.request.urlopen(req, timeout=18) as resp:
-                            data = json.loads(resp.read().decode("utf-8"))
-                            answer = data["candidates"][0]["content"]["parts"][0]["text"]
-                            return {"answer": answer, "mode": f"live-{provider}"}
-                    except Exception:
-                        continue
-            if provider in ("groq", "openrouter"):
-                endpoint = (
-                    "https://api.groq.com/openai/v1/chat/completions"
-                    if provider == "groq"
-                    else "https://openrouter.ai/api/v1/chat/completions"
-                )
-                body = json.dumps(
-                    {
-                        "model": model,
-                        "messages": [
-                            {"role": "system", "content": system_prompt},
-                            {"role": "user", "content": question},
-                        ],
-                    }
-                ).encode("utf-8")
-                req = urllib.request.Request(
-                    endpoint,
-                    data=body,
-                    headers={
-                        "Authorization": f"Bearer {api_key}",
-                        "Content-Type": "application/json",
-                    },
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=12) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    answer = data["choices"][0]["message"]["content"]
-                    return {"answer": answer, "mode": f"live-{provider}"}
+            res = _call_advisor_provider(p, model, key, system_prompt, question)
+            if res:
+                return res
         except Exception:
-            pass
+            continue
 
     # Empirical / offline-safe fallback grounded in live SQLite telemetry
     q_low = question.lower()
