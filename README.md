@@ -2,6 +2,7 @@
 
 **AI-Powered Smart Food Waste Reduction and Sustainable Redistribution Ecosystem for Institutional Kitchens and Food Processing Units**
 
+- **Live Deployment:** https://food-bachao.vercel.app/
 - **Team:** TORRENT
 - **Institution:** Techno Main Salt Lake, Kolkata
 - **Category:** Engineering (SciX India Hackathon)
