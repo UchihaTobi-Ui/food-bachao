@@ -159,47 +159,30 @@ export default function TopAuthBar({
               </div>
             ) : (
               <button
-                onClick={() => onOpenSignIn("user")}
+                onClick={onOpenSignIn}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-forest-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-forest-800"
               >
                 <LogIn className="h-3.5 w-3.5 text-emerald-300" />
-                {session?.adminConfigured ? "Sign In" : "Setup Admin / Sign In"}
+                Sign In
               </button>
             )}
           </div>
         </div>
       </header>
 
-      {/* Access Notice Banner (matches IdeaForge pattern) */}
-      {!session?.adminConfigured && (
-        <div className="border-b border-indigo-200 bg-indigo-50 px-4 py-2 text-xs text-indigo-950">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-            <span>
-              <strong>First-time setup:</strong> Initialize your Admin account to enable
-              Google Sign-In, store optional AI keys, and unlock the Admin Governance UI.
-            </span>
-            <button
-              onClick={() => onOpenSignIn("admin")}
-              className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Setup Admin
-            </button>
-          </div>
-        </div>
-      )}
-
-      {session?.adminConfigured && !user && session?.requireUserLogin && (
+      {/* Sign-in policy banner */}
+      {!user && session?.requireUserLogin && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-950">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <span>
-              <strong>Sign-in required:</strong> Admin policy requires Google or User
-              sign-in before logging production, forecasts, or NGO actions.
+              <strong>Sign-in required:</strong> Admin policy requires Google Sign-In
+              before logging production, forecasts, or NGO actions.
             </span>
             <button
-              onClick={() => onOpenSignIn("user")}
+              onClick={onOpenSignIn}
               className="rounded-lg bg-forest-900 px-3 py-1 text-xs font-semibold text-white hover:bg-forest-800"
             >
-              Sign In Now
+              Sign In with Google
             </button>
           </div>
         </div>

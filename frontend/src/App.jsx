@@ -155,8 +155,7 @@ export default function App() {
     [navigateTo]
   );
 
-  const openSignIn = (defaultTab = "user") => {
-    setAuthModalTab(defaultTab);
+  const openSignIn = () => {
     setAuthModalOpen(true);
   };
 
@@ -170,21 +169,6 @@ export default function App() {
       navigateTo("user");
       notify(`Signed in as User (${newSess.user.name})`);
     }
-  };
-
-  const handleUserLogin = async (payload) => {
-    const sess = await api.userLogin(payload);
-    await handleAuthSuccess(sess);
-  };
-
-  const handleAdminSetup = async (payload) => {
-    const sess = await api.adminSetup(payload);
-    await handleAuthSuccess(sess);
-  };
-
-  const handleAdminLogin = async (payload) => {
-    const sess = await api.adminLogin(payload);
-    await handleAuthSuccess(sess);
   };
 
   const handleGoogleCredential = async (credential, persona) => {
@@ -480,12 +464,8 @@ export default function App() {
     <>
       <AuthModal
         open={authModalOpen}
-        initialTab={authModalTab}
         session={session}
         onClose={() => setAuthModalOpen(false)}
-        onUserLogin={handleUserLogin}
-        onAdminSetup={handleAdminSetup}
-        onAdminLogin={handleAdminLogin}
         onGoogleCredential={handleGoogleCredential}
       />
       <AdminConsoleModal
@@ -622,11 +602,11 @@ export default function App() {
           )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
-              onClick={() => openSignIn("admin")}
+              onClick={openSignIn}
               className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-forest-800"
             >
               <Lock className="h-4 w-4 text-emerald-300" />
-              {session?.adminConfigured ? "Sign In as Admin" : "Setup Admin Account"}
+              Sign In with Google
             </button>
             <button
               onClick={() => navigateTo("user")}
@@ -698,10 +678,10 @@ export default function App() {
                 </button>
               ) : (
                 <button
-                  onClick={() => openSignIn("admin")}
+                  onClick={openSignIn}
                   className="rounded-lg bg-indigo-600 px-3 py-1 font-semibold text-white hover:bg-indigo-700"
                 >
-                  {session?.adminConfigured ? "Admin Sign-In" : "Setup Admin Account"}
+                  Sign In with Google
                 </button>
               )}
             </div>

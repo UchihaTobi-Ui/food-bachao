@@ -300,7 +300,7 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
                     onChange={(e) => setRequireUserLogin(e.target.checked)}
                     className="h-4 w-4 accent-forest-800"
                   />
-                  Require users to sign in (Google or User login) before submitting actions
+                  Require users to sign in with Google before submitting actions
                 </label>
                 <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-800">
                   <input
@@ -311,19 +311,6 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
                   />
                   Allow guest demo access when sign-in is optional
                 </label>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Rotate Admin Passcode <span className="text-slate-400">(optional, min 6 chars)</span>
-                </label>
-                <input
-                  type="password"
-                  value={newAdminPasscode}
-                  onChange={(e) => setNewAdminPasscode(e.target.value)}
-                  placeholder="Leave blank to keep current passcode"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                />
               </div>
             </div>
           )}

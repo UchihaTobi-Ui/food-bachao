@@ -1221,73 +1221,17 @@ def get_session(request: Request):
 
 @app.post("/api/auth/admin-setup")
 def admin_setup(req: AdminSetupRequest, request: Request, response: Response):
-    cfg = load_config()
-    if cfg.get("admin_pass_hash"):
-        raise HTTPException(status_code=403, detail="Admin passcode is already configured. Please sign in.")
-    passcode = req.passcode.strip()
-    if len(passcode) < 6:
-        raise HTTPException(status_code=400, detail="Admin passcode must be at least 6 characters.")
-    cfg["admin_pass_hash"] = hash_password(passcode)
-    if req.adminEmail and "@" in req.adminEmail:
-        em = req.adminEmail.strip().lower()
-        if em not in cfg["admin_emails"]:
-            cfg["admin_emails"].append(em)
-    save_config(cfg)
-
-    payload = {
-        "role": "admin",
-        "name": "Admin",
-        "email": cfg["admin_emails"][0] if cfg["admin_emails"] else None,
-        "persona": "admin",
-        "auth_provider": "passcode",
-        "exp": datetime.now(timezone.utc).timestamp() + 7 * 24 * 3600,
-    }
-    set_session_cookie(request, response, payload, cfg)
-    append_usage_log("Admin Setup", payload["email"] or "Admin", "admin", "Initialized Admin account")
-    return build_public_session(payload, cfg)
+    raise HTTPException(status_code=410, detail="Only Google Sign-In is enabled.")
 
 
 @app.post("/api/auth/admin-login")
 def admin_login(req: AdminLoginRequest, request: Request, response: Response):
-    cfg = load_config()
-    if not cfg.get("admin_pass_hash"):
-        raise HTTPException(status_code=400, detail="Admin passcode not set up yet. Complete first-time setup.")
-    if not verify_password(req.passcode, cfg.get("admin_pass_hash")):
-        raise HTTPException(status_code=401, detail="Invalid admin passcode.")
-
-    payload = {
-        "role": "admin",
-        "name": "Admin",
-        "email": cfg["admin_emails"][0] if cfg["admin_emails"] else None,
-        "persona": "admin",
-        "auth_provider": "passcode",
-        "exp": datetime.now(timezone.utc).timestamp() + 7 * 24 * 3600,
-    }
-    set_session_cookie(request, response, payload, cfg)
-    append_usage_log("Admin Sign-In", payload["email"] or "Admin", "admin", "Signed in via Admin passcode")
-    return build_public_session(payload, cfg)
+    raise HTTPException(status_code=410, detail="Only Google Sign-In is enabled.")
 
 
 @app.post("/api/auth/user-login")
 def user_login(req: UserLoginRequest, request: Request, response: Response):
-    cfg = load_config()
-    name = req.name.strip()[:60]
-    if not name:
-        raise HTTPException(status_code=400, detail="Please enter your name to sign in as a User.")
-    email = req.email.strip().lower()[:100] if req.email else None
-    persona = req.persona if req.persona in ("kitchen", "ngo") else "kitchen"
-    payload = {
-        "role": "user",
-        "name": name,
-        "email": email,
-        "persona": persona,
-        "auth_provider": "local-user",
-        "exp": datetime.now(timezone.utc).timestamp() + 7 * 24 * 3600,
-    }
-    set_session_cookie(request, response, payload, cfg)
-    actor = f"{name} ({email})" if email else name
-    append_usage_log("User Sign-In", actor, "user", f"Signed in as {persona.upper()} User")
-    return build_public_session(payload, cfg)
+    raise HTTPException(status_code=410, detail="Only Google Sign-In is enabled.")
 
 
 @app.post("/api/auth/google")
