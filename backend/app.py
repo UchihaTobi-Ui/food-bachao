@@ -964,10 +964,10 @@ def get_analytics():
 
 @app.post("/api/reset-demo")
 def reset_demo(request: Request):
+    sess, _ = _require_admin(request)
     init_db(force_reset=True)
-    sess = get_request_session(request)
-    actor = sess.get("name", "System") if sess else "Demo Operator"
-    append_usage_log("Reset Demo", actor, sess.get("role", "guest") if sess else "guest", "Reset ecosystem database")
+    actor = sess.get("name", "Admin")
+    append_usage_log("Reset Demo", actor, "admin", "Reset ecosystem database")
     return {"status": "reset_complete"}
 
 

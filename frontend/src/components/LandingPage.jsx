@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   CloudRain,
   Leaf,
+  Lock,
   MapPin,
   Pause,
   Play,
@@ -219,8 +220,12 @@ export default function LandingPage({
                 onClick={() => onLaunchPlatform("admin", "dashboard", false)}
                 className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-forest-800"
               >
-                <BarChart3 className="h-4 w-4 text-emerald-300" />
-                {isAdmin ? "Open Admin UI" : "Admin Governance UI"}
+                {isAdmin ? (
+                  <BarChart3 className="h-4 w-4 text-emerald-300" />
+                ) : (
+                  <Lock className="h-4 w-4 text-emerald-300" />
+                )}
+                {isAdmin ? "Open Admin UI" : "Admin UI (Admin Only)"}
               </button>
               <button
                 onClick={() => onLaunchPlatform("user", "kitchen", false)}
@@ -230,11 +235,15 @@ export default function LandingPage({
                 User Portal UI (Kitchen & NGO)
               </button>
               <button
-                onClick={() => onLaunchPlatform("admin", "dashboard", true)}
+                onClick={() =>
+                  isAdmin
+                    ? onLaunchPlatform("admin", "dashboard", true)
+                    : onLaunchPlatform("user", "kitchen", false)
+                }
                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/20 bg-emerald-50 px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-200"
               >
                 <Sparkles className="h-4 w-4 text-emerald-700" />
-                8-Step Live Demo
+                {isAdmin ? "8-Step Live Demo" : "Explore User Workspace"}
               </button>
             </div>
           </div>
@@ -430,11 +439,15 @@ export default function LandingPage({
                   </div>
 
                   <button
-                    onClick={() => onLaunchPlatform("admin", "dashboard", true)}
+                    onClick={() =>
+                      isAdmin
+                        ? onLaunchPlatform("admin", "dashboard", true)
+                        : onLaunchPlatform("user", "kitchen", false)
+                    }
                     className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-forest-800"
                   >
                     <Sparkles className="h-4 w-4 text-emerald-300" />
-                    Start Interactive 8-Step Walkthrough
+                    {isAdmin ? "Start Interactive 8-Step Walkthrough" : "Open Live User Portal"}
                   </button>
                 </div>
               )}
@@ -645,7 +658,11 @@ export default function LandingPage({
               </h3>
               <button
                 onClick={() =>
-                  onLaunchPlatform(spotlight.targetUi, spotlight.targetTab, false)
+                  onLaunchPlatform(
+                    isAdmin ? spotlight.targetUi : "user",
+                    spotlight.targetTab,
+                    false
+                  )
                 }
                 className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-forest-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest-800"
               >

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, X } from "lucide-react";
+import { Bot, Lock, ShieldAlert, X } from "lucide-react";
 import { api } from "./api";
 import AdminConsoleModal from "./components/AdminConsoleModal";
 import AdminDashboard from "./components/AdminDashboard";
@@ -201,12 +201,10 @@ export default function App() {
   };
 
   const handleLaunch = (targetUi, targetTab, openScenario = false) => {
-    const loggedInRole = session?.user?.role;
-    if (loggedInRole === "user" && targetUi === "admin") {
-      // Standard signed-in users remain in User UI unless they sign in as Admin
-      navigateTo("user");
+    const isAdminUser = session?.user?.role === "admin";
+    if (targetUi === "admin" && !isAdminUser) {
       openSignIn("admin");
-      notify("Sign in as Admin to access the Admin Governance UI");
+      notify("Admin sign-in required to access the Admin Governance UI");
       return;
     }
     if (targetUi === "user") {
@@ -491,7 +489,7 @@ export default function App() {
         onGoogleCredential={handleGoogleCredential}
       />
       <AdminConsoleModal
-        open={adminConsoleOpen}
+        open={adminConsoleOpen && session?.user?.role === "admin"}
         onClose={() => setAdminConsoleOpen(false)}
         onSaved={(newSess) => {
           setSession(newSess);
@@ -569,6 +567,75 @@ export default function App() {
           onSaveSnapshot={handleSaveSnapshot}
           onAskAdvisor={(q, provider, model) => api.askAdvisor(q, provider, model)}
         />
+        {sharedModals}
+      </div>
+    );
+  }
+
+  // Strict guard: only authenticated Admins may view or interact with the Admin UI
+  if (viewMode === "admin" && session === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f6faf7] dark:bg-slate-950">
+        <div className="card-surface p-6 text-center text-sm font-medium text-slate-600 dark:text-slate-300">
+          Verifying administrator access...
+        </div>
+        {sharedModals}
+      </div>
+    );
+  }
+
+  if (viewMode === "admin" && session?.user?.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-[#f6faf7] dark:bg-slate-950">
+        <TopAuthBar
+          session={session}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+          savedCount={savedReports.length}
+          onOpenSaved={() => setSavedModalOpen(true)}
+          onOpenSignIn={openSignIn}
+          onOpenAdminConsole={() => {}}
+          onLogout={handleLogout}
+          onGoHome={() => navigateTo("landing")}
+          uiLabel="Restricted"
+          canGoHome={true}
+        />
+        <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-20 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 shadow-sm dark:bg-indigo-950 dark:text-indigo-300">
+            <Lock className="h-8 w-8" />
+          </div>
+          <h1 className="mt-5 font-display text-2xl font-bold text-forest-950 dark:text-white">
+            Admin Access Required
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            The Admin Governance UI, database controls, API key vault, and audit logs are
+            restricted strictly to authorized administrators.
+          </p>
+          {session?.user && (
+            <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>
+                Signed in as <strong>{session.user.name}</strong> ({session.user.role}).
+                Please sign in with an Admin account.
+              </span>
+            </div>
+          )}
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => openSignIn("admin")}
+              className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-forest-800"
+            >
+              <Lock className="h-4 w-4 text-emerald-300" />
+              {session?.adminConfigured ? "Sign In as Admin" : "Setup Admin Account"}
+            </button>
+            <button
+              onClick={() => navigateTo("user")}
+              className="rounded-xl border border-emerald-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-forest-950 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            >
+              Open User Portal UI
+            </button>
+          </div>
+        </div>
         {sharedModals}
       </div>
     );
