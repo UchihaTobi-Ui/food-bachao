@@ -177,8 +177,6 @@ export default function LandingPage({
               <span className="text-emerald-700 dark:text-emerald-300">
                 Team {TEAM_INFO.team}
               </span>
-              <span className="text-slate-300 dark:text-slate-600">|</span>
-              <span>{TEAM_INFO.college}</span>
             </div>
 
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-forest-950 sm:text-5xl sm:leading-[1.12] dark:text-white">
@@ -709,7 +707,7 @@ export default function LandingPage({
               Novelty &amp; Differentiation
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold text-forest-950 dark:text-white">
-              What Makes Team {TEAM_INFO.team}&apos;s Ecosystem Different?
+              What Makes {TEAM_INFO.team}&apos;s Ecosystem Different?
             </h2>
           </div>
 
@@ -785,7 +783,7 @@ export default function LandingPage({
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-emerald-200/80">
-              Built by Team {TEAM_INFO.team} · {TEAM_INFO.college}.
+              Built by Team {TEAM_INFO.team}.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-emerald-200">
               <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1">

@@ -3,7 +3,6 @@ export const TEAM_INFO = {
   subtitle: "AI-Powered Smart Food Waste Reduction & Sustainable Redistribution Ecosystem",
   slogan: "Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.",
   team: "Torrent",
-  college: "Techno Main Salt Lake, Kolkata",
   roles: [
     { member: "Member 1", scope: "Frontend & UI/UX (React + Tailwind + Charts)" },
     { member: "Member 2", scope: "Backend & REST APIs (Python + FastAPI)" },
@@ -126,7 +125,7 @@ export const PROTOTYPE_SCOPE = {
   ],
   futurePilot: [
     "Optional ESP32 + HX711 load-cell smart weighing scale (₹6,000–10,000)",
-    "Real 30-day pilot with Techno Main Salt Lake canteen & hostel data",
+    "Real 30-day pilot with institutional canteen & hostel data",
     "Live GPS courier tracking & SMS gateway integration",
   ],
   budgetEstimate: [

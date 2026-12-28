@@ -217,7 +217,7 @@ export default function AnalyticsImpact({ analytics }) {
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-forest-800" />
             <h3 className="font-display text-base font-bold text-forest-950">
-              Team {TEAM_INFO.team} · {TEAM_INFO.college}
+              Team {TEAM_INFO.team}
             </h3>
           </div>
           <div className="mt-3 space-y-2">

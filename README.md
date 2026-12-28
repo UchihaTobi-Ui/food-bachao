@@ -4,7 +4,6 @@
 
 - **Live Deployment:** https://food-bachao.vercel.app/
 - **Team:** Team Torrent
-- **Institution:** Techno Main Salt Lake, Kolkata
 - **Slogan:** *Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.*
 
 ## Key Features
