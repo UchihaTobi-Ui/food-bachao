@@ -5,7 +5,7 @@ export default function SavedReportsModal({ open, reports, onClose, onDelete }) 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-2xl border border-emerald-900/15 bg-white shadow-2xl">
+      <div className="flex max-h-[85vh] w-full max-w-xl flex-col rounded-2xl border border-emerald-900/15 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <div className="flex items-center justify-between border-b border-slate-100 p-5">
           <div className="flex items-center gap-2">
             <BookmarkCheck className="h-5 w-5 text-emerald-700" />

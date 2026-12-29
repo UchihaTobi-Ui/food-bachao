@@ -199,7 +199,7 @@ export default function NGOMatching({
             <MapPin className="h-4 w-4 text-emerald-700" />
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-[#eef7f0]">
+          <div className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-[#eef7f0] dark:border-emerald-500/20 dark:bg-slate-800/80">
             <svg viewBox="0 0 520 300" className="h-64 w-full">
               {/* Subtle grid */}
               <defs>
@@ -207,7 +207,8 @@ export default function NGOMatching({
                   <path
                     d="M 40 0 L 0 0 0 40"
                     fill="none"
-                    stroke="#cce6d3"
+                    stroke="currentColor"
+                    className="text-emerald-200 dark:text-slate-700"
                     strokeWidth="0.7"
                   />
                 </pattern>
@@ -251,7 +252,7 @@ export default function NGOMatching({
                       textAnchor="middle"
                       fontSize="9.5"
                       fontWeight="700"
-                      fill="#052e16"
+                      className="fill-forest-950 dark:fill-slate-100"
                     >
                       {inst.name.split(" ").slice(0, 2).join(" ")}
                     </text>
@@ -282,7 +283,7 @@ export default function NGOMatching({
                       textAnchor="middle"
                       fontSize="9"
                       fontWeight="600"
-                      fill="#166534"
+                      className="fill-forest-800 dark:fill-emerald-300"
                     >
                       {ngo.name.split(" ")[0]} {ngo.name.split(" ")[1]}
                     </text>

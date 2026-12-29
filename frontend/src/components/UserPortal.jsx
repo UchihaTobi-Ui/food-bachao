@@ -54,7 +54,7 @@ export default function UserPortal({
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
       {/* Streamlined User Welcome Card (distinct from Admin Sidebar UI!) */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-900/10 bg-gradient-to-r from-white via-[#f2fbf5] to-[#e4f7eb] p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-900/10 bg-gradient-to-r from-white via-[#f2fbf5] to-[#e4f7eb] p-5 shadow-sm dark:border-emerald-500/20 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/40">
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
             <UserCheck className="h-6 w-6" />

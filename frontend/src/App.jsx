@@ -37,7 +37,13 @@ export default function App() {
 
   const [session, setSession] = useState(null);
   const [savedReports, setSavedReports] = useState([]);
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("food_bachao_theme") || "light";
+    } catch {
+      return "light";
+    }
+  });
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState("user");
@@ -68,6 +74,11 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
+    try {
+      localStorage.setItem("food_bachao_theme", theme);
+    } catch {
+      // ignore storage errors
+    }
   }, [theme]);
 
   const refreshAll = useCallback(async () => {

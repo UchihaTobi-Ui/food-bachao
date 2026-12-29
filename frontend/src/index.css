@@ -8,6 +8,10 @@
     background-color: #f6faf7;
     color: #0f172a;
   }
+  .dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
   h1, h2, h3, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
@@ -15,4 +19,244 @@
 
 .card-surface {
   @apply bg-white rounded-2xl border border-emerald-900/10 shadow-[0_4px_20px_-4px_rgba(20,83,45,0.07)] dark:bg-slate-900 dark:border-emerald-500/20 dark:text-slate-100;
+}
+
+/* Global Dark Mode Safety & Contrast Rules */
+.dark {
+  color-scheme: dark;
+}
+
+/* Surfaces & nested boxes inside components that used light-only utilities */
+.dark main .bg-white,
+.dark [role="dialog"] .bg-white,
+.dark .bg-white.rounded-2xl,
+.dark .bg-white.rounded-xl,
+.dark .bg-white.rounded-lg {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/80 {
+  background-color: #1e293b;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+.dark .bg-slate-200 {
+  background-color: #334155;
+  color: #f1f5f9;
+}
+
+/* Tinted status & callout backgrounds */
+.dark .bg-emerald-50,
+.dark .bg-emerald-50\/40,
+.dark .bg-emerald-50\/60,
+.dark .bg-emerald-50\/70,
+.dark .bg-emerald-50\/80 {
+  background-color: rgba(6, 78, 59, 0.35);
+}
+
+.dark .bg-emerald-100,
+.dark .bg-emerald-100\/70 {
+  background-color: rgba(6, 95, 70, 0.55);
+  color: #a7f3d0;
+}
+
+.dark .bg-amber-50,
+.dark .bg-amber-50\/50,
+.dark .bg-amber-50\/70,
+.dark .bg-amber-50\/80 {
+  background-color: rgba(120, 53, 15, 0.32);
+}
+
+.dark .bg-amber-100 {
+  background-color: rgba(146, 64, 14, 0.55);
+  color: #fde68a;
+}
+
+.dark .bg-amber-200\/80 {
+  background-color: rgba(180, 83, 9, 0.65);
+  color: #fef3c7;
+}
+
+.dark .bg-rose-50 {
+  background-color: rgba(136, 19, 55, 0.32);
+}
+
+.dark .bg-rose-100 {
+  background-color: rgba(159, 18, 57, 0.55);
+  color: #fecdd3;
+}
+
+.dark .bg-indigo-50,
+.dark .bg-indigo-50\/80 {
+  background-color: rgba(49, 46, 129, 0.35);
+}
+
+.dark .bg-indigo-100 {
+  background-color: rgba(67, 56, 202, 0.45);
+  color: #c7d2fe;
+}
+
+/* Text contrast fixes */
+.dark .text-slate-900,
+.dark .text-slate-800 {
+  color: #f1f5f9;
+}
+
+.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-600 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+.dark .text-slate-400 {
+  color: #94a3b8;
+}
+
+.dark .text-forest-950,
+.dark .text-forest-900 {
+  color: #ecfdf5;
+}
+
+.dark .text-forest-800,
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.dark .text-amber-950,
+.dark .text-amber-900,
+.dark .text-amber-800 {
+  color: #fde68a;
+}
+
+.dark .text-rose-950,
+.dark .text-rose-900,
+.dark .text-rose-800,
+.dark .text-rose-700 {
+  color: #fda4af;
+}
+
+.dark .text-indigo-950,
+.dark .text-indigo-900,
+.dark .text-indigo-800,
+.dark .text-indigo-700 {
+  color: #c7d2fe;
+}
+
+/* Keep solid dark-green buttons/badges readable */
+.dark .bg-forest-900,
+.dark .bg-forest-950 {
+  color: #ffffff;
+}
+
+.dark .bg-emerald-500,
+.dark .bg-emerald-400 {
+  color: #052e16;
+}
+
+/* Borders & table dividers */
+.dark .border-slate-100,
+.dark .border-slate-200 {
+  border-color: #334155;
+}
+
+.dark .border-emerald-900\/10,
+.dark .border-emerald-900\/15,
+.dark .border-emerald-900\/20 {
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+.dark .border-emerald-200,
+.dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.dark .border-amber-200,
+.dark .border-amber-300 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.dark .border-rose-200 {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+.dark .border-indigo-200,
+.dark .border-indigo-300 {
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b;
+}
+
+/* Form controls */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark select,
+.dark textarea {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #94a3b8;
+}
+
+.dark option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+/* Hover states on light surfaces */
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-emerald-50:hover,
+.dark .hover\:bg-emerald-50\/30:hover,
+.dark .hover\:bg-emerald-50\/40:hover {
+  background-color: rgba(30, 41, 59, 0.85);
+}
+
+/* Recharts dark mode contrast */
+.dark .recharts-cartesian-axis-tick-value {
+  fill: #cbd5e1;
+}
+
+.dark .recharts-cartesian-grid line {
+  stroke: #334155;
+}
+
+.dark .recharts-legend-item-text {
+  color: #e2e8f0 !important;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+.dark .recharts-tooltip-label,
+.dark .recharts-tooltip-item {
+  color: #f8fafc !important;
+}
+
+/* Network map SVG container */
+.dark svg .map-bg {
+  fill: #0f1f17;
 }
