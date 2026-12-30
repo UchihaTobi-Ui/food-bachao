@@ -2,7 +2,8 @@
   "session_secret": "",
   "admin_pass_hash": null,
   "admin_emails": [
-    "bhaskar29intern@gmail.com"
+    "bhaskar29intern@gmail.com",
+    "sohamarambagh2007@gmail.com"
   ],
   "google_client_id": "941771546931-s3ggv2dhovv4hvfomdujskstuvscv2bh.apps.googleusercontent.com",
   "require_user_login": false,
