@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     font-family: "Inter", system-ui, sans-serif;
     background-color: #f6faf7;
@@ -15,6 +19,20 @@
   h1, h2, h3, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
+}
+
+/* Mobile-friendly horizontal pill scrolling & safe area inset */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 .card-surface {

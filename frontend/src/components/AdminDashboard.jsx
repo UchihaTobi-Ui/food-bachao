@@ -116,13 +116,13 @@ export default function AdminDashboard({ data, onNavigate }) {
       </div>
 
       {/* 7 KPI Cards */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-4 xl:grid-cols-7">
         {statCards.map((c) => {
           const Icon = c.icon;
           return (
             <div
               key={c.label}
-              className={`rounded-2xl p-4 shadow-sm border ${
+              className={`rounded-2xl border p-3.5 shadow-sm sm:p-4 ${
                 c.highlight
                   ? "border-forest-900 bg-forest-900 text-white"
                   : "border-emerald-900/10 bg-white text-slate-900"

@@ -10,6 +10,7 @@ import AuthModal from "./components/AuthModal";
 import InventoryManager from "./components/InventoryManager";
 import KitchenDashboard from "./components/KitchenDashboard";
 import LandingPage from "./components/LandingPage";
+import { AdminMobileBottomNav } from "./components/MobileBottomNav";
 import NGOMatching from "./components/NGOMatching";
 import OperationsAdvisorPanel from "./components/OperationsAdvisorPanel";
 import SavedReportsModal from "./components/SavedReportsModal";
@@ -660,8 +661,8 @@ export default function App() {
           counts={counts}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-2.5 text-xs text-indigo-950">
+        <main className="flex-1 p-3 pb-24 sm:p-6 lg:p-8 lg:pb-8">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-[11px] text-indigo-950 sm:px-4 sm:text-xs">
             <span>
               <strong>Admin Governance View:</strong> Full oversight across all 4
               institutions, ML metrics, NGO audit trail, and system policies.
@@ -773,9 +774,22 @@ export default function App() {
         </main>
       </div>
 
+      {/* Admin Mobile Bottom Navigation */}
+      <AdminMobileBottomNav
+        activeTab={activeTab}
+        onSelectTab={(tab) => {
+          handleSelectAdminTab(tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onOpenAdvisor={() => setAdminAdvisorOpen((v) => !v)}
+        onOpenScenario={() => setScenarioOpen(true)}
+        onResetDemo={handleResetDemo}
+        counts={counts}
+      />
+
       {/* Admin Floating / Toggleable AI Advisor Drawer */}
       {adminAdvisorOpen && (
-        <div className="fixed bottom-5 right-5 z-40 w-[360px] max-w-[calc(100vw-2rem)] shadow-2xl">
+        <div className="fixed inset-x-3 bottom-20 z-40 shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[360px]">
           <div className="relative">
             <button
               onClick={() => setAdminAdvisorOpen(false)}
@@ -786,7 +800,7 @@ export default function App() {
             </button>
             <OperationsAdvisorPanel
               session={session}
-              heightClass="h-[520px]"
+              heightClass="h-[68vh] max-h-[520px] sm:h-[520px]"
               onAskAdvisor={(q, provider, model) => api.askAdvisor(q, provider, model)}
             />
           </div>

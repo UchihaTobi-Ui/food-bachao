@@ -60,10 +60,11 @@ export default function AuthModal({
         initializedClientRef.current = clientId;
       }
       googleBtnRef.current.innerHTML = "";
+      const btnWidth = Math.max(220, Math.min(320, (window.innerWidth || 360) - 80));
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         theme: "outline",
         size: "large",
-        width: 320,
+        width: btnWidth,
         text: "continue_with",
       });
     };

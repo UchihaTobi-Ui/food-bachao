@@ -76,7 +76,7 @@ export default function AnalyticsImpact({ analytics }) {
       </div>
 
       {/* Slide 7 KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
         {[
           {
             label: "Food Waste Prevented",

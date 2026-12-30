@@ -30,32 +30,33 @@ export default function TopAuthBar({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/95 backdrop-blur dark:border-emerald-500/20 dark:bg-slate-900/95">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:flex-wrap sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             {canGoHome && (
               <button
                 onClick={onGoHome}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-forest-950 transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-slate-800 dark:text-emerald-200 dark:hover:bg-slate-700"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-emerald-50 px-2 py-1.5 text-xs font-semibold text-forest-950 transition hover:bg-emerald-100 sm:px-3 dark:border-emerald-500/30 dark:bg-slate-800 dark:text-emerald-200 dark:hover:bg-slate-700"
                 title="Return to First Webpage (Overview)"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Home</span>
+                <span className="hidden sm:inline">Home</span>
               </button>
             )}
             <button
               onClick={onGoHome}
-              className="flex items-center gap-2.5 text-left"
+              className="flex min-w-0 items-center gap-2 text-left sm:gap-2.5"
               title="Back to Landing Page"
             >
-              <FoodBachaoLogo size={38} className="shrink-0 shadow-sm" />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-base font-bold text-forest-950 dark:text-white">
+              <FoodBachaoLogo size={32} className="shrink-0 shadow-sm sm:hidden" />
+              <FoodBachaoLogo size={38} className="hidden shrink-0 shadow-sm sm:block" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="truncate font-display text-sm font-bold text-forest-950 sm:text-base dark:text-white">
                     {TEAM_INFO.platformName}
                   </span>
                   {uiLabel && (
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                      className={`hidden shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider sm:inline-flex ${
                         isAdmin
                           ? "bg-indigo-100 text-indigo-800"
                           : "bg-emerald-100 text-forest-900"
@@ -65,17 +66,24 @@ export default function TopAuthBar({
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="truncate text-[10px] text-slate-500 sm:text-[11px] dark:text-slate-400">
                   Team {TEAM_INFO.team}
                 </p>
               </div>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Engine Status Pill (never exposes secret keys to users!) */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:flex-wrap sm:gap-2">
+            {/* Engine Status Pill (compact dot on mobile, full label on md+) */}
             <span
-              className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+              title={
+                engineReady
+                  ? isAdmin
+                    ? `Engine: ${session.serverEngine.provider} (${session.serverEngine.model})`
+                    : "AI Engine: Ready"
+                  : "Empirical ML Mode"
+              }
+              className={`hidden rounded-full px-3 py-1 text-[11px] font-semibold md:inline-flex ${
                 engineReady
                   ? "bg-emerald-100 text-forest-900"
                   : "bg-slate-100 text-slate-700"
@@ -94,19 +102,22 @@ export default function TopAuthBar({
             {isAdmin && (
               <button
                 onClick={onOpenAdminConsole}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                title="Admin Console"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 sm:px-3"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Admin Console
+                <span className="hidden sm:inline">Admin Console</span>
               </button>
             )}
 
             <button
               onClick={onOpenSaved}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              title={`Saved Reports (${savedCount})`}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:gap-1.5 sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               <Bookmark className="h-3.5 w-3.5 text-emerald-700" />
-              Saved ({savedCount})
+              <span className="hidden sm:inline">Saved</span>
+              <span className="tabular-nums">({savedCount})</span>
             </button>
 
             <button
@@ -122,7 +133,7 @@ export default function TopAuthBar({
             </button>
 
             {user ? (
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-900/15 bg-emerald-50/70 py-1 pl-2 pr-1.5 dark:border-emerald-500/20 dark:bg-slate-800">
+              <div className="flex items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-emerald-50/70 py-1 pl-1.5 pr-1 sm:gap-2 sm:pl-2 sm:pr-1.5 dark:border-emerald-500/20 dark:bg-slate-800">
                 {user.picture ? (
                   <img
                     src={user.picture}
@@ -134,13 +145,13 @@ export default function TopAuthBar({
                     {(user.name || "U")[0].toUpperCase()}
                   </span>
                 )}
-                <div className="leading-tight">
+                <div className="hidden leading-tight sm:block">
                   <p className="text-xs font-bold text-slate-900 dark:text-white">
                     {user.name}
                   </p>
                 </div>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  className={`hidden rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline-flex ${
                     isAdmin
                       ? "bg-indigo-100 text-indigo-800"
                       : "bg-emerald-200 text-forest-950"
@@ -151,19 +162,19 @@ export default function TopAuthBar({
                 <button
                   onClick={onLogout}
                   title="Sign Out"
-                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-rose-700 dark:text-slate-300"
+                  className="inline-flex items-center gap-1 rounded-lg p-1 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-rose-700 sm:px-2 dark:text-slate-300"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
+                  <span className="hidden sm:inline">Sign Out</span>
                 </button>
               </div>
             ) : (
               <button
                 onClick={onOpenSignIn}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-forest-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-forest-800"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-forest-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-forest-800 sm:px-3.5"
               >
                 <LogIn className="h-3.5 w-3.5 text-emerald-300" />
-                Sign In
+                <span>Sign In</span>
               </button>
             )}
           </div>

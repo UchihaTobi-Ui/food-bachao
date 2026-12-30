@@ -75,8 +75,8 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* Admin Governance Badge */}
-        <div className="border-b border-white/10 px-4 py-3.5">
+        {/* Admin Governance Badge (desktop only — compact strip on mobile) */}
+        <div className="hidden border-b border-white/10 px-4 py-3.5 lg:block">
           <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">
             Admin Governance UI
           </p>
@@ -85,8 +85,8 @@ export default function Sidebar({
           </p>
         </div>
 
-        {/* Navigation */}
-        <nav className="grid grid-cols-2 gap-1 p-3 sm:grid-cols-4 lg:grid-cols-1">
+        {/* Navigation: single-row horizontal pills on mobile, vertical sidebar on lg+ */}
+        <nav className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 py-2.5 lg:flex-col lg:gap-1 lg:overflow-visible lg:p-3">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -98,19 +98,19 @@ export default function Sidebar({
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium transition sm:text-sm ${
+                className={`flex shrink-0 items-center justify-between whitespace-nowrap rounded-xl px-3 py-2 text-left text-xs font-medium transition lg:w-full lg:py-2.5 lg:text-sm ${
                   active
                     ? "bg-emerald-500 text-forest-950 font-semibold shadow-sm"
-                    : "text-emerald-100/85 hover:bg-white/10 hover:text-white"
+                    : "bg-white/5 text-emerald-100/85 hover:bg-white/10 hover:text-white lg:bg-transparent"
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                <span className="flex items-center gap-2">
+                  <Icon className="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+                  <span>{item.label}</span>
                 </span>
                 {badgeVal !== null && (
                   <span
-                    className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold lg:px-2 ${
                       active
                         ? "bg-forest-950 text-emerald-300"
                         : "bg-emerald-500/20 text-emerald-200"

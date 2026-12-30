@@ -89,9 +89,9 @@ export default function AdminConsoleModal({ open, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-emerald-900/15 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
-        <div className="flex items-start justify-between border-b border-slate-100 p-5">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col rounded-t-3xl border border-emerald-900/15 bg-white shadow-2xl sm:rounded-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+        <div className="flex items-start justify-between border-b border-slate-100 p-4 sm:p-5">
           <div>
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-indigo-700" />

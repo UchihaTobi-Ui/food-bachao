@@ -169,21 +169,21 @@ export default function LandingPage({
       />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-emerald-900/10 bg-gradient-to-br from-white via-[#f3fbf5] to-[#e1f5e8] py-12 sm:py-16 dark:border-emerald-500/20 dark:from-slate-950 dark:via-slate-900 dark:to-forest-950/60">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
+      <section className="relative overflow-hidden border-b border-emerald-900/10 bg-gradient-to-br from-white via-[#f3fbf5] to-[#e1f5e8] py-8 sm:py-16 dark:border-emerald-500/20 dark:from-slate-950 dark:via-slate-900 dark:to-forest-950/60">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:gap-10 sm:px-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
-            <div className="mb-4 inline-flex flex-wrap items-center gap-2.5 rounded-full border border-emerald-800/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest-900 shadow-sm dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200">
-              <FoodBachaoLogo size={22} className="shrink-0" />
+            <div className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-800/15 bg-white px-3 py-1 text-xs font-semibold text-forest-900 shadow-sm sm:mb-4 sm:gap-2.5 sm:px-3.5 sm:py-1.5 dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200">
+              <FoodBachaoLogo size={20} className="shrink-0 sm:h-[22px] sm:w-[22px]" />
               <span className="text-emerald-700 dark:text-emerald-300">
                 Team {TEAM_INFO.team}
               </span>
             </div>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-forest-950 sm:text-5xl sm:leading-[1.12] dark:text-white">
+            <h1 className="font-display text-[28px] font-extrabold leading-[1.16] tracking-tight text-forest-950 sm:text-5xl sm:leading-[1.12] dark:text-white">
               {TEAM_INFO.slogan}
             </h1>
 
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mt-4 sm:text-lg dark:text-slate-300">
               {TEAM_INFO.subtitle} — closing the loop from ML meal demand forecasting and
               real-time inventory tracking to{" "}
               <span className="font-semibold text-forest-900 dark:text-emerald-300">
@@ -197,26 +197,26 @@ export default function LandingPage({
             </p>
 
             {/* Quick Interactive Value Pills */}
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-forest-900 dark:bg-emerald-950 dark:text-emerald-200">
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold sm:mt-5 sm:gap-2 sm:text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-forest-900 sm:px-3 dark:bg-emerald-950 dark:text-emerald-200">
                 <TrendingDown className="h-3.5 w-3.5 text-emerald-700" />
                 ~65% Less Buffet Surplus
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-slate-700 shadow-sm ring-1 ring-emerald-900/10 dark:bg-slate-900 dark:text-slate-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-slate-700 shadow-sm ring-1 ring-emerald-900/10 sm:px-3 dark:bg-slate-900 dark:text-slate-200">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
                 FSSAI 2019 + SWM 2026 Ready
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-slate-700 shadow-sm ring-1 ring-emerald-900/10 dark:bg-slate-900 dark:text-slate-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-slate-700 shadow-sm ring-1 ring-emerald-900/10 sm:px-3 dark:bg-slate-900 dark:text-slate-200">
                 <Brain className="h-3.5 w-3.5 text-emerald-700" />
                 Pure-NumPy RandomForest (R² 0.973)
               </span>
             </div>
 
             {/* Quick Role Portals */}
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-col gap-2.5 sm:mt-7 sm:flex-row sm:flex-wrap sm:gap-3">
               <button
                 onClick={() => onLaunchPlatform("admin", "dashboard", false)}
-                className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-forest-800"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-forest-800 sm:w-auto"
               >
                 {isAdmin ? (
                   <BarChart3 className="h-4 w-4 text-emerald-300" />
@@ -227,7 +227,7 @@ export default function LandingPage({
               </button>
               <button
                 onClick={() => onLaunchPlatform("user", "kitchen", false)}
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/20 bg-white px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 dark:border-emerald-500/30 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-900/20 bg-white px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50 sm:w-auto dark:border-emerald-500/30 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
               >
                 <Utensils className="h-4 w-4 text-emerald-700" />
                 User Portal UI (Kitchen & NGO)
@@ -238,7 +238,7 @@ export default function LandingPage({
                     ? onLaunchPlatform("admin", "dashboard", true)
                     : onLaunchPlatform("user", "kitchen", false)
                 }
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-900/20 bg-emerald-50 px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-200"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-900/20 bg-emerald-50 px-4 py-3 text-sm font-semibold text-forest-950 shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-100 sm:w-auto dark:border-emerald-500/30 dark:bg-emerald-950/60 dark:text-emerald-200"
               >
                 <Sparkles className="h-4 w-4 text-emerald-700" />
                 {isAdmin ? "8-Step Live Demo" : "Explore User Workspace"}
