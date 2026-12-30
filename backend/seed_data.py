@@ -369,12 +369,12 @@ def build_seed_surplus():
 def build_seed_predictions():
     today = datetime.now().date()
     rows = [
-        ("TMSL-CANTEEN", (today - timedelta(days=6)).isoformat(), "Lunch", 520, 512, 525, 518, 218.4, 217.5),
-        ("TMSL-CANTEEN", (today - timedelta(days=5)).isoformat(), "Lunch", 495, 489, 502, 492, 207.9, 206.6),
-        ("TMSL-CANTEEN", (today - timedelta(days=4)).isoformat(), "Lunch", 540, 534, 548, 538, 226.8, 226.0),
-        ("SL-HOSTEL", (today - timedelta(days=3)).isoformat(), "Dinner", 380, 372, 382, 369, 159.6, 155.0),
-        ("CITY-CATER", (today - timedelta(days=2)).isoformat(), "Lunch", 610, 598, 613, 602, 256.2, 252.8),
-        ("TMSL-CANTEEN", (today - timedelta(days=1)).isoformat(), "Lunch", 510, 505, 518, 508, 214.2, 213.4),
+        ("TMSL-CANTEEN", (today - timedelta(days=6)).isoformat(), "Breakfast", 260, 245, 252, 231, 102.9, 97.0),
+        ("SL-HOSTEL", (today - timedelta(days=5)).isoformat(), "Dinner", 410, 395, 405, 418, 165.9, 175.6),
+        ("BENGAL-FPU", (today - timedelta(days=4)).isoformat(), "Snacks", 190, 178, 185, 162, 74.8, 68.0),
+        ("CITY-CATER", (today - timedelta(days=3)).isoformat(), "Lunch", 740, 712, 730, 678, 299.0, 284.8),
+        ("TMSL-CANTEEN", (today - timedelta(days=2)).isoformat(), "Lunch", 530, 518, 531, 542, 217.6, 227.6),
+        ("SL-HOSTEL", (today - timedelta(days=1)).isoformat(), "Breakfast", 310, 296, 304, 284, 124.3, 119.3),
     ]
     result = []
     for idx, r in enumerate(rows, start=1):
@@ -399,22 +399,22 @@ def build_seed_predictions():
 
 def build_daily_trends():
     today = datetime.now().date()
-    # 14-day synthetic baseline showing shift after AI forecasting adoption
+    # 14-day realistic operational baseline with weekday/weekend & event variance
     base_data = [
-        (13, 148, 62, 44),
-        (12, 139, 71, 49),
-        (11, 131, 79, 53),
-        (10, 124, 88, 58),
-        (9, 118, 95, 62),
-        (8, 105, 108, 69),
-        (7, 96, 116, 74),
-        (6, 89, 128, 82),
-        (5, 82, 134, 86),
-        (4, 74, 146, 94),
-        (3, 68, 154, 99),
-        (2, 61, 162, 108),
-        (1, 55, 171, 115),
-        (0, 48, 179, 122),
+        (13, 132, 68, 41),
+        (12, 118, 84, 56),
+        (11, 127, 76, 48),
+        (10, 94, 98, 63),
+        (9, 88, 112, 74),
+        (8, 121, 82, 52),
+        (7, 108, 104, 66),
+        (6, 96, 119, 81),
+        (5, 112, 95, 61),
+        (4, 84, 126, 88),
+        (3, 79, 134, 92),
+        (2, 98, 109, 71),
+        (1, 72, 138, 96),
+        (0, 68, 129, 85),
     ]
     trends = []
     for offset, wasted, prevented, redistributed in base_data:

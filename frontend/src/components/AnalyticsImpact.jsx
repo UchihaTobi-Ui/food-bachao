@@ -154,7 +154,7 @@ export default function AnalyticsImpact({ analytics }) {
               <BarChart data={institution_performance}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="id" tick={{ fontSize: 11 }} />
-                <YAxis domain={[80, 100]} unit="%" tick={{ fontSize: 11 }} />
+                <YAxis domain={[75, 100]} ticks={[75, 80, 85, 90, 95, 100]} unit="%" tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Bar dataKey="efficiency_pct" name="Efficiency %" fill="#166534" radius={[6, 6, 0, 0]} />
               </BarChart>

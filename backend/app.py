@@ -475,24 +475,31 @@ def get_dashboard():
     total_food_wasted = round(trend_wasted + live_composted, 1)
     beneficiaries_reached = int(round(total_food_redistributed / 0.42))
 
-    # Institution comparison
+    # Institution comparison (distinct baselines matching real unit scale)
+    inst_baselines = {
+        "TMSL-CANTEEN": (460, 46, 36),
+        "SL-HOSTEL": (310, 22, 44),
+        "BENGAL-FPU": (680, 92, 118),
+        "CITY-CATER": (540, 68, 21),
+    }
     inst_perf = []
     for inst in institutions:
+        base_prep, base_shared, base_waste = inst_baselines.get(inst["id"], (360, 32, 30))
         i_prods = [p for p in prods if p["institution_id"] == inst["id"]]
         i_surp = [s for s in surplus if s["institution_id"] == inst["id"]]
-        prep = round(sum(p["prepared_kg"] for p in i_prods) + 420, 1)
+        prep = round(sum(p["prepared_kg"] for p in i_prods) + base_prep, 1)
         shared = round(
             sum(
                 s["quantity_kg"]
                 for s in i_surp
                 if s["redistribution_status"] in ("Accepted", "Pickup Assigned", "Collected", "Delivered")
             )
-            + 38,
+            + base_shared,
             1,
         )
         waste = round(
             sum(s["quantity_kg"] for s in i_surp if s["redistribution_status"] == "Compost Routed")
-            + 14,
+            + base_waste,
             1,
         )
         inst_perf.append(

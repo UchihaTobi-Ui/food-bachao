@@ -184,7 +184,7 @@ export default function AdminDashboard({ data, onNavigate }) {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} unit=" kg" />
+                <YAxis domain={[30, 155]} ticks={[30, 60, 90, 120, 150]} tick={{ fontSize: 11 }} unit=" kg" />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Area
@@ -237,10 +237,10 @@ export default function AdminDashboard({ data, onNavigate }) {
           </div>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={predChartData}>
+              <BarChart data={predChartData} barGap={4}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
+                <YAxis domain={[0, "dataMax + 60"]} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="Predicted" fill="#14532d" radius={[4, 4, 0, 0]} />
