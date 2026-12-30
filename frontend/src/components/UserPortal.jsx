@@ -152,9 +152,9 @@ export default function UserPortal({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-12 lg:gap-6">
         {/* Main Operational Workspace */}
-        <div className="space-y-4 sm:space-y-5 lg:col-span-8">
+        <div className="min-w-0 max-w-full space-y-4 sm:space-y-5 lg:col-span-8">
           {workspaceMode === "kitchen" ? (
             <>
               <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border border-emerald-900/10 bg-white p-1.5 shadow-sm sm:flex-wrap sm:gap-2 sm:p-2">

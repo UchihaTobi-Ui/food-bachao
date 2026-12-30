@@ -253,14 +253,46 @@ export default function AdminDashboard({ data, onNavigate }) {
 
       {/* Institution Leaderboard & Recent Activity */}
       <div className="grid gap-5 lg:grid-cols-12">
-        <div className="card-surface p-5 lg:col-span-7">
-          <h2 className="font-display text-base font-bold text-forest-950">
+        <div className="card-surface p-4 sm:p-5 lg:col-span-7">
+          <h2 className="font-display text-sm font-bold text-forest-950 sm:text-base">
             Institution-Wise Performance
           </h2>
-          <p className="mb-4 text-xs text-slate-500">
+          <p className="mb-3 text-[11px] text-slate-500 sm:mb-4 sm:text-xs">
             Efficiency = percentage of prepared food consumed or safely redistributed
           </p>
-          <div className="overflow-x-auto">
+
+          {/* Mobile Card View */}
+          <div className="space-y-2.5 md:hidden">
+            {institution_performance.map((inst) => (
+              <div
+                key={inst.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">{inst.name}</p>
+                    <p className="text-[11px] text-slate-500">{inst.type}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-forest-900">
+                    {inst.efficiency_pct}%
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900">
+                    <p className="text-[10px] text-slate-400">Prepared</p>
+                    <p className="font-bold text-slate-900">{inst.prepared_kg} kg</p>
+                  </div>
+                  <div className="rounded-lg bg-white px-2.5 py-1.5 dark:bg-slate-900">
+                    <p className="text-[10px] text-slate-400">Shared</p>
+                    <p className="font-bold text-emerald-700">{inst.redistributed_kg} kg</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">

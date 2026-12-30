@@ -732,8 +732,52 @@ export default function LandingPage({
           </div>
         </div>
 
-        <div className="card-surface mt-6 overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-sm">
+        {/* Mobile Card View (zero horizontal clipping) */}
+        <div className="mt-5 space-y-3 md:hidden">
+          {filteredNovelty.map((row) => (
+            <div
+              key={row.capability}
+              className="card-surface overflow-hidden border border-emerald-900/10"
+            >
+              <div className="border-b border-slate-100 bg-emerald-50/70 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800">
+                <p className="text-xs font-bold uppercase tracking-wide text-forest-950 dark:text-emerald-300">
+                  {row.capability}
+                </p>
+              </div>
+              <div className="divide-y divide-slate-100 text-xs dark:divide-slate-800">
+                <div className="px-4 py-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Traditional Approach
+                  </p>
+                  <p className="mt-0.5 text-slate-600 dark:text-slate-400">
+                    {row.traditional}
+                  </p>
+                </div>
+                <div className="px-4 py-2.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Existing Digital Tools
+                  </p>
+                  <p className="mt-0.5 text-slate-700 dark:text-slate-300">
+                    {row.existing}
+                  </p>
+                </div>
+                <div className="bg-emerald-50/50 px-4 py-3 dark:bg-emerald-950/30">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    Food Bachao Ecosystem
+                  </p>
+                  <p className="mt-1 flex items-start gap-1.5 font-semibold text-forest-950 dark:text-emerald-100">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <span>{row.ours}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="card-surface mt-6 hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 bg-emerald-50/70 text-xs font-bold uppercase tracking-wider text-forest-900 dark:border-slate-800 dark:bg-slate-800 dark:text-emerald-300">
                 <th className="px-5 py-3.5">Capability</th>

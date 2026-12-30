@@ -3,14 +3,16 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
-    overflow-x: hidden;
+  html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
   body {
+    overflow-x: clip;
     font-family: "Inter", system-ui, sans-serif;
     background-color: #f6faf7;
     color: #0f172a;
+    overflow-wrap: break-word;
   }
   .dark body {
     background-color: #020617;
@@ -19,6 +21,19 @@
   h1, h2, h3, .font-display {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
+}
+
+/* Prevent flex/grid children from forcing horizontal overflow */
+main, section, .card-surface {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Mobile-friendly table wrapper */
+.mobile-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 /* Mobile-friendly horizontal pill scrolling & safe area inset */

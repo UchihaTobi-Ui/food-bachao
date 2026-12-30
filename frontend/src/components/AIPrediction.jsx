@@ -290,11 +290,55 @@ export default function AIPrediction({
           )}
 
           {/* Prediction History Table */}
-          <div className="card-surface p-5">
-            <h2 className="font-display text-base font-bold text-forest-950">
+          <div className="card-surface p-4 sm:p-5">
+            <h2 className="font-display text-sm font-bold text-forest-950 sm:text-base">
               Prediction History & Accuracy Tracking
             </h2>
-            <div className="mt-3 overflow-x-auto">
+
+            {/* Mobile Card View */}
+            <div className="mt-3 space-y-2.5 md:hidden">
+              {history.slice(0, 7).map((h) => (
+                <div
+                  key={h.id}
+                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      {h.institution_id} · {h.meal_slot}
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-forest-900">
+                      {h.accuracy_pct}% acc
+                    </span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <p className="text-[10px] text-slate-400">Predicted</p>
+                      <p className="font-semibold text-forest-900">
+                        {h.predicted_meals} ({h.predicted_kg} kg)
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400">Suggested Prep</p>
+                      <p className="font-semibold text-slate-800">{h.suggested_prep_meals} meals</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400">Attendance</p>
+                      <p className="font-medium text-slate-700">{h.expected_attendance}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-slate-400">Actual</p>
+                      <p className="font-medium text-slate-700">
+                        {h.actual_meals != null ? `${h.actual_meals} (${h.actual_kg} kg)` : "Pending"}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-1.5 text-[10px] text-slate-400">{h.id}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="mt-3 hidden overflow-x-auto md:block">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">

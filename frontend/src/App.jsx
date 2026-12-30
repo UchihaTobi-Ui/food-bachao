@@ -661,7 +661,7 @@ export default function App() {
           counts={counts}
         />
 
-        <main className="flex-1 p-3 pb-24 sm:p-6 lg:p-8 lg:pb-8">
+        <main className="min-w-0 max-w-full flex-1 p-3 pb-24 sm:p-6 lg:p-8 lg:pb-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2.5 text-[11px] text-indigo-950 sm:px-4 sm:text-xs">
             <span>
               <strong>Admin Governance View:</strong> Full oversight across all 4

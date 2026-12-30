@@ -361,12 +361,58 @@ export default function SurplusVerification({
       )}
 
       {/* Classified Audit Trail */}
-      <div className="card-surface p-5">
-        <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
+      <div className="card-surface p-4 sm:p-5">
+        <h2 className="font-display text-sm font-bold text-forest-950 sm:text-base dark:text-white">
           Verified &amp; Classified Audit Trail ({verifiedOrRouted.length})
         </h2>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
+
+        {/* Mobile Card View */}
+        <div className="mt-3 space-y-2.5 md:hidden">
+          {verifiedOrRouted.map((b) => (
+            <div
+              key={b.id}
+              className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-forest-900 dark:text-emerald-300">
+                  {b.id}
+                </span>
+                <span className="rounded-lg bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-800 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-200 dark:ring-slate-700">
+                  {b.redistribution_status}
+                </span>
+              </div>
+              <p className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                {b.food_item}
+              </p>
+              {b.fssai_notes && (
+                <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                  {b.fssai_notes}
+                </p>
+              )}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                {b.safety_status === "FSSAI Verified Safe" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-forest-900">
+                    <CheckCircle2 className="h-3 w-3" /> {b.safety_status}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
+                    <XCircle className="h-3 w-3" /> {b.safety_status}
+                  </span>
+                )}
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  {b.quantity_kg} kg · {b.holding_temp_c}°C
+                </span>
+              </div>
+              <p className="mt-1.5 text-[10px] text-slate-500 dark:text-slate-400">
+                Verified by: <span className="font-semibold">{b.verifier_name || "—"}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="mt-3 hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500 dark:border-slate-800">
                 <th className="py-2.5 pr-3">Donation ID</th>

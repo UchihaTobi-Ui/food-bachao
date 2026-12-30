@@ -270,15 +270,61 @@ export default function KitchenDashboard({
         </form>
 
         {/* Production Logs Table */}
-        <div className="card-surface p-5 lg:col-span-7">
-          <h2 className="font-display text-base font-bold text-forest-950">
+        <div className="card-surface p-4 sm:p-5 lg:col-span-7">
+          <h2 className="font-display text-sm font-bold text-forest-950 sm:text-base">
             Recent Kitchen & Processing Logs
           </h2>
-          <p className="mb-4 text-xs text-slate-500">
+          <p className="mb-3 text-[11px] text-slate-500 sm:mb-4 sm:text-xs">
             Live record of prepared vs consumed vs surplus across institutions
           </p>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="space-y-2.5 md:hidden">
+            {productionLogs.map((p) => (
+              <div
+                key={p.id}
+                className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">{p.food_item}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {p.institution_id} · {p.meal_slot}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      p.remaining_kg >= 5
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-emerald-100 text-forest-900"
+                    }`}
+                  >
+                    {p.remaining_kg} kg left
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <p className="text-[10px] text-slate-400">Prepared</p>
+                    <p className="font-semibold text-slate-800">{p.prepared_kg} kg</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-slate-400">Consumed</p>
+                    <p className="font-semibold text-emerald-700">{p.consumed_kg} kg</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-slate-400">Meals</p>
+                    <p className="font-semibold text-slate-700">
+                      {p.meals_served}/{p.expected_meals}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-1.5 text-[10px] text-slate-400">{p.prepared_at}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">

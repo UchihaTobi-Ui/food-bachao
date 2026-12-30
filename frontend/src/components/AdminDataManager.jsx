@@ -287,11 +287,41 @@ export default function AdminDataManager({
             </button>
           </form>
 
-          <div className="card-surface overflow-x-auto p-5 lg:col-span-7">
-            <h2 className="mb-3 font-display text-base font-bold text-forest-950 dark:text-white">
+          <div className="card-surface p-4 sm:p-5 lg:col-span-7">
+            <h2 className="mb-3 font-display text-sm font-bold text-forest-950 sm:text-base dark:text-white">
               Registered Institutions
             </h2>
-            <table className="w-full text-left text-xs sm:text-sm">
+            <div className="space-y-2.5 md:hidden">
+              {institutions.map((i) => (
+                <div
+                  key={i.id}
+                  className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{i.name}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {i.id} · {i.location}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                      <span className="rounded-md bg-white px-2 py-0.5 ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700">
+                        {i.type}
+                      </span>
+                      <span className="font-semibold">{i.daily_capacity_meals} meals/day</span>
+                    </div>
+                  </div>
+                  <button
+                    disabled={!isAdmin}
+                    onClick={() => onDeleteInstitution(i.id)}
+                    className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                    title="Remove institution"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
                   <th className="py-2 pr-2">Name / ID</th>
@@ -325,6 +355,7 @@ export default function AdminDataManager({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
@@ -402,11 +433,39 @@ export default function AdminDataManager({
             </button>
           </form>
 
-          <div className="card-surface overflow-x-auto p-5 lg:col-span-7">
-            <h2 className="mb-3 font-display text-base font-bold text-forest-950 dark:text-white">
+          <div className="card-surface p-4 sm:p-5 lg:col-span-7">
+            <h2 className="mb-3 font-display text-sm font-bold text-forest-950 sm:text-base dark:text-white">
               Verified Partners Directory
             </h2>
-            <table className="w-full text-left text-xs sm:text-sm">
+            <div className="space-y-2.5 md:hidden">
+              {ngos.map((n) => (
+                <div
+                  key={n.id}
+                  className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/60"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-white">{n.name}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {n.id} · {n.location}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-2 text-[11px] text-slate-600 dark:text-slate-300">
+                      <span className="font-semibold text-emerald-700">{n.capacity_kg} kg cap</span>
+                      <span>· {n.operating_hours}</span>
+                    </div>
+                  </div>
+                  <button
+                    disabled={!isAdmin}
+                    onClick={() => onDeleteNGO(n.id)}
+                    className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30"
+                    title="Remove partner"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold uppercase text-slate-500">
                   <th className="py-2 pr-2">Partner</th>
@@ -440,6 +499,7 @@ export default function AdminDataManager({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       )}
