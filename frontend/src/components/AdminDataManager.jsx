@@ -159,15 +159,6 @@ export default function AdminDataManager({
         </div>
       )}
 
-      {dbInfo.engine === "sqlite-ephemeral" && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950">
-          <strong>Note:</strong> Currently running on temporary serverless SQLite (
-          <code>/tmp</code>). Connect a PostgreSQL database (<code>DATABASE_URL</code> /
-          Neon Postgres on Vercel) so newly added records persist permanently across all
-          redeployments and cold starts.
-        </div>
-      )}
-
       {msg && (
         <div className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-forest-900">
           ✓ {msg}
