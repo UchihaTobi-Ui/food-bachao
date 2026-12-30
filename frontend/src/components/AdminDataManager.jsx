@@ -20,7 +20,6 @@ export default function AdminDataManager({
   onOpenSignIn,
 }) {
   const isAdmin = session?.user?.role === "admin";
-  const dbInfo = session?.database || {};
   const [subTab, setSubTab] = useState("institutions"); // "institutions" | "ngos" | "trends"
 
   const [instForm, setInstForm] = useState({
@@ -130,17 +129,6 @@ export default function AdminDataManager({
             Add or remove participating institutions, verified NGOs, and daily trend records
             directly in the database
           </p>
-        </div>
-
-        <div
-          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
-            dbInfo.engine === "postgres"
-              ? "border-emerald-300 bg-emerald-50 text-forest-900"
-              : "border-amber-300 bg-amber-50 text-amber-900"
-          }`}
-        >
-          <Database className="h-4 w-4" />
-          <span>{dbInfo.label || "Checking database..."}</span>
         </div>
       </div>
 
