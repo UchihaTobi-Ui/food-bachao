@@ -9,6 +9,7 @@ import {
   Truck,
   XCircle,
 } from "lucide-react";
+import NetworkMap from "./NetworkMap";
 
 const LIFECYCLE_STAGES = [
   "Available",
@@ -18,17 +19,6 @@ const LIFECYCLE_STAGES = [
   "Collected",
   "Delivered",
 ];
-
-// Map Kolkata / Salt Lake coordinates into SVG viewBox (0..520 x 0..300)
-function projectCoords(lat, lng) {
-  const minLat = 22.542;
-  const maxLat = 22.598;
-  const minLng = 88.385;
-  const maxLng = 88.472;
-  const x = ((lng - minLng) / (maxLng - minLng)) * 440 + 40;
-  const y = 260 - ((lat - minLat) / (maxLat - minLat)) * 220;
-  return { x, y };
-}
 
 export default function NGOMatching({
   role,
@@ -185,125 +175,13 @@ export default function NGOMatching({
           )}
         </div>
 
-        {/* Right: Kolkata / Salt Lake Geospatial Map */}
+        {/* Right: Real Geographic National Network Map */}
         <div className="card-surface p-5 lg:col-span-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-base font-bold text-forest-950">
-                Salt Lake & New Town Network Map
-              </h2>
-              <p className="text-xs text-slate-500">
-                Institutions (dark green) & Verified NGOs (emerald)
-              </p>
-            </div>
-            <MapPin className="h-4 w-4 text-emerald-700" />
-          </div>
-
-          <div className="overflow-hidden rounded-2xl border border-emerald-900/10 bg-[#eef7f0] dark:border-emerald-500/20 dark:bg-slate-800/80">
-            <svg viewBox="0 0 520 300" className="h-64 w-full">
-              {/* Subtle grid */}
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path
-                    d="M 40 0 L 0 0 0 40"
-                    fill="none"
-                    stroke="currentColor"
-                    className="text-emerald-200 dark:text-slate-700"
-                    strokeWidth="0.7"
-                  />
-                </pattern>
-              </defs>
-              <rect width="520" height="300" fill="url(#grid)" />
-
-              {/* Active route lines for matched/assigned batches */}
-              {activePipeline
-                .filter((b) => b.matched_ngo_id)
-                .map((b) => {
-                  const inst = institutions.find((i) => i.id === b.institution_id);
-                  const ngo = ngos.find((n) => n.id === b.matched_ngo_id);
-                  if (!inst || !ngo) return null;
-                  const p1 = projectCoords(inst.lat, inst.lng);
-                  const p2 = projectCoords(ngo.lat, ngo.lng);
-                  return (
-                    <line
-                      key={b.id}
-                      x1={p1.x}
-                      y1={p1.y}
-                      x2={p2.x}
-                      y2={p2.y}
-                      stroke="#16a34a"
-                      strokeWidth="2.2"
-                      strokeDasharray="5 4"
-                    />
-                  );
-                })}
-
-              {/* Institutions */}
-              {institutions.map((inst) => {
-                const { x, y } = projectCoords(inst.lat, inst.lng);
-                const labelY = inst.id === "CITY-CATER" ? y + 18 : y - 12;
-                const labelX = inst.id === "CITY-CATER" ? x + 14 : x;
-                return (
-                  <g key={inst.id}>
-                    <circle cx={x} cy={y} r="8" fill="#14532d" stroke="#ffffff" strokeWidth="2" />
-                    <text
-                      x={labelX}
-                      y={labelY}
-                      textAnchor="middle"
-                      fontSize="9.5"
-                      fontWeight="700"
-                      className="fill-forest-950 dark:fill-slate-100"
-                    >
-                      {inst.name.split(" ").slice(0, 2).join(" ")}
-                    </text>
-                  </g>
-                );
-              })}
-
-              {/* NGOs */}
-              {ngos.map((ngo) => {
-                const { x, y } = projectCoords(ngo.lat, ngo.lng);
-                const isCompost = ngo.id === "NGO-05";
-                const labelY = ngo.id === "NGO-04" ? y - 12 : y + 17;
-                return (
-                  <g key={ngo.id}>
-                    <rect
-                      x={x - 6}
-                      y={y - 6}
-                      width="12"
-                      height="12"
-                      rx="3"
-                      fill={isCompost ? "#d97706" : "#22c55e"}
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                    />
-                    <text
-                      x={x}
-                      y={labelY}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight="600"
-                      className="fill-forest-800 dark:fill-emerald-300"
-                    >
-                      {ngo.name.split(" ")[0]} {ngo.name.split(" ")[1]}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-600">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-forest-900" /> Kitchen / FPU
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded bg-emerald-500" /> Verified NGO
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded bg-amber-600" /> Compost / Biogas
-            </span>
-          </div>
+          <NetworkMap
+            institutions={institutions}
+            ngos={ngos}
+            activePipeline={activePipeline}
+          />
         </div>
       </div>
 
