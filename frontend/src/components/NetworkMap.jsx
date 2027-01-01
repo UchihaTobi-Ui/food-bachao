@@ -35,10 +35,8 @@ function isDarkMode() {
   return typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 }
 
-function getTileUrl(dark) {
-  return dark
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+function getTileUrl() {
+  return "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 }
 
 export default function NetworkMap({ institutions = [], ngos = [], activePipeline = [] }) {
@@ -75,10 +73,10 @@ export default function NetworkMap({ institutions = [], ngos = [], activePipelin
       attributionControl: true,
     });
 
-    tileRef.current = L.tileLayer(getTileUrl(isDarkMode()), {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
+    tileRef.current = L.tileLayer(getTileUrl(), {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
+      className: "network-map-tiles",
     }).addTo(map);
 
     layerGroupRef.current = L.layerGroup().addTo(map);
@@ -91,12 +89,6 @@ export default function NetworkMap({ institutions = [], ngos = [], activePipelin
       layerGroupRef.current = null;
     };
   }, []);
-
-  // Swap tile layer when dark/light mode changes
-  useEffect(() => {
-    if (!tileRef.current) return;
-    tileRef.current.setUrl(getTileUrl(dark));
-  }, [dark]);
 
   // Draw markers, corridors & active routes
   useEffect(() => {
