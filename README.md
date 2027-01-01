@@ -1,9 +1,9 @@
-# Food Bachao — Team Torrent
+# Food Bachao — Torrent
 
 **AI-Powered Smart Food Waste Reduction and Sustainable Redistribution Ecosystem for Institutional Kitchens and Food Processing Units**
 
 - **Live Deployment:** https://food-bachao.vercel.app/
-- **Team:** Team Torrent
+- **Team:** Torrent
 - **Slogan:** *Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.*
 
 ## Key Features

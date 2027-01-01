@@ -67,7 +67,7 @@ export default function TopAuthBar({
                   )}
                 </div>
                 <p className="truncate text-[10px] text-slate-500 sm:text-[11px] dark:text-slate-400">
-                  Team {TEAM_INFO.team}
+                  {TEAM_INFO.team}
                 </p>
               </div>
             </button>

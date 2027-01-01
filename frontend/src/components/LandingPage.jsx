@@ -175,7 +175,7 @@ export default function LandingPage({
             <div className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-800/15 bg-white px-3 py-1 text-xs font-semibold text-forest-900 shadow-sm sm:mb-4 sm:gap-2.5 sm:px-3.5 sm:py-1.5 dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200">
               <FoodBachaoLogo size={20} className="shrink-0 sm:h-[22px] sm:w-[22px]" />
               <span className="text-emerald-700 dark:text-emerald-300">
-                Team {TEAM_INFO.team}
+                {TEAM_INFO.team}
               </span>
             </div>
 
@@ -823,11 +823,11 @@ export default function LandingPage({
             <div className="flex items-center gap-2.5">
               <FoodBachaoLogo size={32} className="shrink-0" />
               <span className="font-display text-lg font-bold text-white">
-                {TEAM_INFO.platformName} — Team {TEAM_INFO.team}
+                {TEAM_INFO.platformName} — {TEAM_INFO.team}
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-emerald-200/80">
-              Built by Team {TEAM_INFO.team}.
+              Built by {TEAM_INFO.team}.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-emerald-200">
               <span className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1">

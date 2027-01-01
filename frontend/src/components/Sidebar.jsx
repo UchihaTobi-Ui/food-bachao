@@ -46,7 +46,7 @@ export default function Sidebar({
               <p className="font-display text-base font-bold leading-tight text-white">
                 {TEAM_INFO.platformName}
               </p>
-              <p className="text-[11px] text-emerald-300/80">Team {TEAM_INFO.team}</p>
+              <p className="text-[11px] text-emerald-300/80">{TEAM_INFO.team}</p>
             </div>
           </button>
           <div className="flex items-center gap-1.5">

@@ -63,7 +63,7 @@ export default function AnalyticsImpact({ analytics }) {
           </h1>
           <p className="text-sm text-slate-600">
             Measurable KPIs tracked by the platform + transparent engineering breakdown by
-            Team Torrent
+            Torrent
           </p>
         </div>
         <button
@@ -211,13 +211,13 @@ export default function AnalyticsImpact({ analytics }) {
         </div>
       </div>
 
-      {/* Team TORRENT & Budget */}
+      {/* Torrent & Budget */}
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card-surface p-5">
           <div className="flex items-center gap-2">
             <Users className="h-5 w-5 text-forest-800" />
             <h3 className="font-display text-base font-bold text-forest-950">
-              Team {TEAM_INFO.team}
+              {TEAM_INFO.team}
             </h3>
           </div>
           <div className="mt-3 space-y-2">
