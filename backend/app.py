@@ -572,7 +572,30 @@ def add_inventory(item: InventoryCreate, request: Request):
     log_activity(conn, "Inventory Manager", f"Added {item.quantity_kg} kg {item.item_name} to {item.institution_id}", "inventory")
     conn.commit()
     conn.close()
-    return {"id": new_id, "message": "Inventory item added"}
+    try:
+        days_left = (datetime.fromisoformat(item.expiry_date).date() - datetime.now().date()).days
+    except Exception:
+        days_left = 7
+    status = (
+        "Expiring Soon"
+        if days_left <= 3
+        else "Low Stock"
+        if item.quantity_kg < item.min_threshold_kg
+        else "Healthy"
+    )
+    return {
+        "id": new_id,
+        "institution_id": item.institution_id,
+        "item_name": item.item_name,
+        "category": item.category,
+        "quantity_kg": item.quantity_kg,
+        "min_threshold_kg": item.min_threshold_kg,
+        "storage_type": item.storage_type,
+        "expiry_date": item.expiry_date,
+        "days_until_expiry": days_left,
+        "status": status,
+        "message": "Inventory item added",
+    }
 
 
 @app.patch("/api/inventory/{item_id}")
@@ -589,7 +612,23 @@ def update_inventory(item_id: str, upd: InventoryUpdate, request: Request):
     log_activity(conn, "Kitchen Stock", f"{action_word} {abs(upd.delta_kg)} kg of {row['item_name']} (now {new_qty} kg)", "inventory")
     conn.commit()
     conn.close()
-    return {"id": item_id, "quantity_kg": new_qty}
+    try:
+        days_left = (datetime.fromisoformat(row["expiry_date"]).date() - datetime.now().date()).days
+    except Exception:
+        days_left = 7
+    status = (
+        "Expiring Soon"
+        if days_left <= 3
+        else "Low Stock"
+        if new_qty < row["min_threshold_kg"]
+        else "Healthy"
+    )
+    return {
+        **dict(row),
+        "quantity_kg": new_qty,
+        "days_until_expiry": days_left,
+        "status": status,
+    }
 
 
 @app.get("/api/production")
@@ -630,9 +669,12 @@ def create_production(payload: ProductionCreate, request: Request):
     )
 
     surplus_created = None
+    surplus_obj = None
     if remaining_kg >= 1.0:
         don_id = f"DON-2026-{1042 + (int(datetime.now().timestamp()) % 899)}"
         est_meals = int(round(remaining_kg / 0.42))
+        deadline = (datetime.now()).strftime("%H:%M") + " (+3h)"
+        notes = "AI Surplus Detector flagged remaining batch for FSSAI human safety check"
         conn.execute(
             "INSERT INTO surplus_batches VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
@@ -648,13 +690,31 @@ def create_production(payload: ProductionCreate, request: Request):
                 payload.holding_temp_c,
                 0.5,
                 None,
-                "AI Surplus Detector flagged remaining batch for FSSAI human safety check",
+                notes,
                 None,
-                (datetime.now()).strftime("%H:%M") + " (+3h)",
+                deadline,
                 now_str,
             ),
         )
         surplus_created = don_id
+        surplus_obj = {
+            "id": don_id,
+            "production_id": prod_id,
+            "institution_id": payload.institution_id,
+            "food_item": payload.food_item,
+            "food_type": payload.food_type,
+            "quantity_kg": remaining_kg,
+            "estimated_meals": est_meals,
+            "safety_status": "Pending Verification",
+            "redistribution_status": "Needs Verification",
+            "holding_temp_c": payload.holding_temp_c,
+            "hours_since_prep": 0.5,
+            "verifier_name": None,
+            "fssai_notes": notes,
+            "matched_ngo_id": None,
+            "pickup_deadline": deadline,
+            "created_at": now_str,
+        }
         log_activity(
             conn,
             "AI Surplus Detector",
@@ -675,6 +735,21 @@ def create_production(payload: ProductionCreate, request: Request):
         "production_id": prod_id,
         "remaining_kg": remaining_kg,
         "surplus_batch_id": surplus_created,
+        "production": {
+            "id": prod_id,
+            "institution_id": payload.institution_id,
+            "food_item": payload.food_item,
+            "meal_slot": payload.meal_slot,
+            "food_type": payload.food_type,
+            "prepared_kg": payload.prepared_kg,
+            "expected_meals": payload.expected_meals,
+            "meals_served": payload.meals_served,
+            "consumed_kg": payload.consumed_kg,
+            "remaining_kg": remaining_kg,
+            "holding_temp_c": payload.holding_temp_c,
+            "prepared_at": now_str,
+        },
+        "surplus_batch": surplus_obj,
     }
 
 
@@ -1027,7 +1102,16 @@ def create_institution(req: InstitutionCreate, request: Request):
     conn.commit()
     conn.close()
     append_usage_log("Add Institution", sess.get("name", "Admin"), "admin", req.name)
-    return {"id": inst_id, "name": req.name}
+    return {
+        "id": inst_id,
+        "name": req.name.strip(),
+        "type": req.type.strip(),
+        "location": req.location.strip(),
+        "lat": req.lat,
+        "lng": req.lng,
+        "daily_capacity_meals": req.daily_capacity_meals,
+        "contact": req.contact.strip(),
+    }
 
 
 @app.delete("/api/admin/institutions/{inst_id}")
@@ -1068,7 +1152,21 @@ def create_ngo(req: NGOCreate, request: Request):
     conn.commit()
     conn.close()
     append_usage_log("Add NGO", sess.get("name", "Admin"), "admin", req.name)
-    return {"id": ngo_id, "name": req.name}
+    return {
+        "id": ngo_id,
+        "name": req.name.strip(),
+        "type": req.type.strip(),
+        "location": req.location.strip(),
+        "lat": req.lat,
+        "lng": req.lng,
+        "capacity_kg": req.capacity_kg,
+        "accepted_types": req.accepted_types.strip(),
+        "operating_hours": req.operating_hours.strip(),
+        "verified": 1 if req.verified else 0,
+        "meals_served_total": 0,
+        "rating": 5.0,
+        "phone": req.phone.strip(),
+    }
 
 
 @app.delete("/api/admin/ngos/{ngo_id}")

@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, Lock, ShieldAlert, X } from "lucide-react";
 import { api } from "./api";
+import {
+  clearLocalSync,
+  loadLocalSync,
+  mergeById,
+  mergePrependById,
+  mergeTrends,
+  saveLocalSync,
+} from "./localSync";
 import AdminConsoleModal from "./components/AdminConsoleModal";
 import AdminDashboard from "./components/AdminDashboard";
 import AdminDataManager from "./components/AdminDataManager";
@@ -66,7 +74,14 @@ export default function App() {
   const [scenarioBatchId, setScenarioBatchId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
-  const batchOverridesRef = useRef(new Map());
+  const localSyncRef = useRef(loadLocalSync());
+
+  const mutateLocalSync = (fn) => {
+    const next = { ...localSyncRef.current };
+    fn(next);
+    localSyncRef.current = next;
+    saveLocalSync(next);
+  };
 
   const notify = (msg) => {
     setToast(msg);
@@ -98,30 +113,61 @@ export default function App() {
           api.getAnalytics(),
         ]);
       setSession(sess);
-      setSavedReports(reps);
-      setDashboard(dash);
-      setInstitutions(insts);
-      setNGOs(ngoList);
-      setInventory(inv);
-      setProductionLogs(prod);
-      setPredictionData(preds);
-      if (sess?.database?.engine === "postgres") {
-        batchOverridesRef.current.clear();
+      const isPostgres = sess?.database?.engine === "postgres";
+      if (isPostgres) {
+        localSyncRef.current = clearLocalSync();
+        setSavedReports(reps);
+        setDashboard(dash);
+        setInstitutions(insts);
+        setNGOs(ngoList);
+        setInventory(inv);
+        setProductionLogs(prod);
+        setPredictionData(preds);
         setSurplusBatches(surp);
+        setAnalytics(anal);
       } else {
-        const merged = surp.map((row) =>
-          batchOverridesRef.current.has(row.id)
-            ? { ...row, ...batchOverridesRef.current.get(row.id) }
-            : row
+        const sync = localSyncRef.current;
+        const mergedInsts = mergeById(insts, sync.addedInstitutions, {}, sync.deletedInstitutionIds);
+        const mergedNgos = mergeById(ngoList, sync.addedNGOs, {}, sync.deletedNGOIds);
+        const mergedInv = mergePrependById(inv, sync.addedInventory, sync.inventoryUpdates);
+        const mergedProd = mergePrependById(prod, sync.addedProduction);
+        const mergedSurp = mergePrependById(surp, sync.addedSurplus, sync.surplusOverrides);
+        const mergedReports = mergePrependById(reps, sync.addedReports, {}, sync.deletedReportIds);
+        const mergedTrends = mergeTrends(dash?.trends, sync.trendOverrides);
+        const mergedPredHistory = mergePrependById(preds?.history, sync.addedPredictions);
+
+        setSavedReports(mergedReports);
+        setInstitutions(mergedInsts);
+        setNGOs(mergedNgos);
+        setInventory(mergedInv);
+        setProductionLogs(mergedProd);
+        setSurplusBatches(mergedSurp);
+        setPredictionData(
+          preds ? { ...preds, history: mergedPredHistory } : preds
         );
-        for (const [oid, odata] of batchOverridesRef.current.entries()) {
-          if (!merged.some((m) => m.id === oid)) {
-            merged.unshift(odata);
-          }
-        }
-        setSurplusBatches(merged);
+        setDashboard(
+          dash
+            ? {
+                ...dash,
+                trends: mergedTrends,
+                prediction_history: mergedPredHistory,
+                kpis: {
+                  ...dash.kpis,
+                  active_kitchens: mergedInsts.length,
+                  active_ngos: mergedNgos.filter((n) => n.verified).length,
+                },
+              }
+            : dash
+        );
+        setAnalytics(
+          anal
+            ? {
+                ...anal,
+                trends: mergedTrends,
+              }
+            : anal
+        );
       }
-      setAnalytics(anal);
     } catch (err) {
       console.error("Failed to fetch ecosystem state:", err);
     }
@@ -229,6 +275,12 @@ export default function App() {
   const handleCreateProduction = (payload) =>
     withAuthErrorHandling(async () => {
       const res = await api.createProduction(payload);
+      if (session?.database?.engine !== "postgres") {
+        mutateLocalSync((s) => {
+          if (res?.production) s.addedProduction = [res.production, ...s.addedProduction];
+          if (res?.surplus_batch) s.addedSurplus = [res.surplus_batch, ...s.addedSurplus];
+        });
+      }
       await refreshAll();
       notify(`Production batch logged (${res.production_id})`);
       return res;
@@ -237,6 +289,26 @@ export default function App() {
   const handleRunPredict = (payload) =>
     withAuthErrorHandling(async () => {
       const res = await api.predictDemand(payload);
+      if (session?.database?.engine !== "postgres" && res?.prediction_id) {
+        mutateLocalSync((s) => {
+          s.addedPredictions = [
+            {
+              id: res.prediction_id,
+              institution_id: payload.institution_id,
+              target_date: new Date().toISOString().slice(0, 10),
+              meal_slot: payload.meal_slot,
+              expected_attendance: payload.expected_attendance,
+              predicted_meals: res.predicted_meals,
+              suggested_prep_meals: res.suggested_prep_meals,
+              actual_meals: null,
+              predicted_kg: res.predicted_kg,
+              actual_kg: null,
+              accuracy_pct: 95.0,
+            },
+            ...s.addedPredictions,
+          ];
+        });
+      }
       await refreshAll();
       notify(`AI Forecast: ${res.predicted_meals} meals (${res.waste_avoided_kg} kg saved)`);
       return res;
@@ -246,7 +318,11 @@ export default function App() {
     withAuthErrorHandling(async () => {
       const updated = await api.verifySurplus(id, payload);
       if (updated && updated.id) {
-        batchOverridesRef.current.set(updated.id, updated);
+        if (session?.database?.engine !== "postgres") {
+          mutateLocalSync((s) => {
+            s.surplusOverrides = { ...s.surplusOverrides, [updated.id]: updated };
+          });
+        }
         setSurplusBatches((prev) => {
           const exists = prev.some((b) => b.id === updated.id);
           if (!exists) return [updated, ...prev];
@@ -270,7 +346,11 @@ export default function App() {
           matched_ngo_name: ngo?.name || ngoId,
           redistribution_status: "Matched",
         };
-        batchOverridesRef.current.set(batchId, nextRow);
+        if (session?.database?.engine !== "postgres") {
+          mutateLocalSync((s) => {
+            s.surplusOverrides = { ...s.surplusOverrides, [batchId]: nextRow };
+          });
+        }
         setSurplusBatches((prev) => prev.map((b) => (b.id === batchId ? nextRow : b)));
       }
       await refreshAll();
@@ -286,7 +366,11 @@ export default function App() {
           status === "Rejected"
             ? { ...current, matched_ngo_id: null, matched_ngo_name: null, redistribution_status: "Available" }
             : { ...current, redistribution_status: status };
-        batchOverridesRef.current.set(batchId, nextRow);
+        if (session?.database?.engine !== "postgres") {
+          mutateLocalSync((s) => {
+            s.surplusOverrides = { ...s.surplusOverrides, [batchId]: nextRow };
+          });
+        }
         setSurplusBatches((prev) => prev.map((b) => (b.id === batchId ? nextRow : b)));
       }
       await refreshAll();
@@ -295,14 +379,26 @@ export default function App() {
 
   const handleUpdateStock = (id, delta) =>
     withAuthErrorHandling(async () => {
-      await api.updateInventory(id, delta);
+      const updated = await api.updateInventory(id, delta);
+      if (session?.database?.engine !== "postgres" && updated?.id) {
+        mutateLocalSync((s) => {
+          s.inventoryUpdates = { ...s.inventoryUpdates, [updated.id]: updated };
+        });
+        setInventory((prev) => prev.map((it) => (it.id === updated.id ? { ...it, ...updated } : it)));
+      }
       await refreshAll();
       notify("Inventory stock updated");
     });
 
   const handleAddStock = (payload) =>
     withAuthErrorHandling(async () => {
-      await api.addInventory(payload);
+      const created = await api.addInventory(payload);
+      if (session?.database?.engine !== "postgres" && created?.id) {
+        mutateLocalSync((s) => {
+          s.addedInventory = [created, ...s.addedInventory];
+        });
+        setInventory((prev) => [created, ...prev]);
+      }
       await refreshAll();
       notify("New ingredient added to inventory");
     });
@@ -310,6 +406,13 @@ export default function App() {
   const handleCreateInstitution = (payload) =>
     withAuthErrorHandling(async () => {
       const res = await api.createInstitution(payload);
+      if (session?.database?.engine !== "postgres" && res?.id) {
+        mutateLocalSync((s) => {
+          s.addedInstitutions = [...s.addedInstitutions, res];
+          s.deletedInstitutionIds = s.deletedInstitutionIds.filter((x) => x !== res.id);
+        });
+        setInstitutions((prev) => [...prev, res]);
+      }
       await refreshAll();
       notify(`Institution added (${res.id})`);
       return res;
@@ -318,6 +421,15 @@ export default function App() {
   const handleDeleteInstitution = (id) =>
     withAuthErrorHandling(async () => {
       await api.deleteInstitution(id);
+      if (session?.database?.engine !== "postgres") {
+        mutateLocalSync((s) => {
+          s.addedInstitutions = s.addedInstitutions.filter((x) => x.id !== id);
+          if (!s.deletedInstitutionIds.includes(id)) {
+            s.deletedInstitutionIds = [...s.deletedInstitutionIds, id];
+          }
+        });
+        setInstitutions((prev) => prev.filter((x) => x.id !== id));
+      }
       await refreshAll();
       notify(`Removed institution ${id}`);
     });
@@ -325,6 +437,13 @@ export default function App() {
   const handleCreateNGO = (payload) =>
     withAuthErrorHandling(async () => {
       const res = await api.createNGO(payload);
+      if (session?.database?.engine !== "postgres" && res?.id) {
+        mutateLocalSync((s) => {
+          s.addedNGOs = [...s.addedNGOs, res];
+          s.deletedNGOIds = s.deletedNGOIds.filter((x) => x !== res.id);
+        });
+        setNGOs((prev) => [...prev, res]);
+      }
       await refreshAll();
       notify(`Partner NGO registered (${res.id})`);
       return res;
@@ -333,6 +452,15 @@ export default function App() {
   const handleDeleteNGO = (id) =>
     withAuthErrorHandling(async () => {
       await api.deleteNGO(id);
+      if (session?.database?.engine !== "postgres") {
+        mutateLocalSync((s) => {
+          s.addedNGOs = s.addedNGOs.filter((x) => x.id !== id);
+          if (!s.deletedNGOIds.includes(id)) {
+            s.deletedNGOIds = [...s.deletedNGOIds, id];
+          }
+        });
+        setNGOs((prev) => prev.filter((x) => x.id !== id));
+      }
       await refreshAll();
       notify(`Removed partner NGO ${id}`);
     });
@@ -340,6 +468,11 @@ export default function App() {
   const handleUpsertTrend = (payload) =>
     withAuthErrorHandling(async () => {
       await api.upsertTrend(payload);
+      if (session?.database?.engine !== "postgres") {
+        mutateLocalSync((s) => {
+          s.trendOverrides = { ...s.trendOverrides, [payload.date.trim()]: { ...payload, date: payload.date.trim() } };
+        });
+      }
       await refreshAll();
       notify(`Updated daily trend (${payload.date})`);
     });
@@ -351,19 +484,32 @@ export default function App() {
         title: `Food Bachao Impact Snapshot (${new Date().toLocaleTimeString()})`,
         summary: dashboard.kpis,
       });
+      if (session?.database?.engine !== "postgres" && rep?.id) {
+        mutateLocalSync((s) => {
+          s.addedReports = [rep, ...s.addedReports];
+        });
+      }
       await refreshAll();
       notify(`Saved snapshot ${rep.id}`);
     });
 
   const handleDeleteReport = async (id) => {
     await api.deleteReport(id);
+    if (session?.database?.engine !== "postgres") {
+      mutateLocalSync((s) => {
+        s.addedReports = s.addedReports.filter((x) => x.id !== id);
+        if (!s.deletedReportIds.includes(id)) {
+          s.deletedReportIds = [...s.deletedReportIds, id];
+        }
+      });
+    }
     await refreshAll();
     notify(`Deleted snapshot ${id}`);
   };
 
   const handleResetDemo = async () => {
     await api.resetDemo();
-    batchOverridesRef.current.clear();
+    localSyncRef.current = clearLocalSync();
     setScenarioBatchId(null);
     setScenarioStep(0);
     await refreshAll();
