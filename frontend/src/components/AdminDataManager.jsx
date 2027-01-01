@@ -194,68 +194,103 @@ export default function AdminDataManager({
             <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
               Add New Institution / Kitchen
             </h2>
-            <input
-              required
-              placeholder="Institution name (e.g., Jadavpur Hostel Mess)"
-              value={instForm.name}
-              onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-            <div className="grid grid-cols-2 gap-2.5">
-              <select
-                value={instForm.type}
-                onChange={(e) => setInstForm({ ...instForm, type: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              >
-                <option>College Canteen</option>
-                <option>Hostel Mess</option>
-                <option>Food Processing Unit</option>
-                <option>Institutional Caterer</option>
-                <option>Hotel / Banquet</option>
-              </select>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Institution / Kitchen Name
+              </label>
               <input
-                type="number"
-                min="50"
-                placeholder="Daily meals cap"
-                value={instForm.daily_capacity_meals}
-                onChange={(e) =>
-                  setInstForm({ ...instForm, daily_capacity_meals: e.target.value })
-                }
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                required
+                placeholder="e.g., Navodaya Hostel Mess"
+                value={instForm.name}
+                onChange={(e) => setInstForm({ ...instForm, name: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
-            <input
-              required
-              placeholder="Location (e.g., Sector V, Salt Lake, Kolkata)"
-              value={instForm.location}
-              onChange={(e) => setInstForm({ ...instForm, location: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
             <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Institution Type
+                </label>
+                <select
+                  value={instForm.type}
+                  onChange={(e) => setInstForm({ ...instForm, type: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option>College Canteen</option>
+                  <option>Hostel Mess</option>
+                  <option>Food Processing Unit</option>
+                  <option>Institutional Caterer</option>
+                  <option>Hotel / Banquet</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Daily Capacity (Meals)
+                </label>
+                <input
+                  type="number"
+                  min="50"
+                  placeholder="e.g., 600"
+                  value={instForm.daily_capacity_meals}
+                  onChange={(e) =>
+                    setInstForm({ ...instForm, daily_capacity_meals: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Location / Address
+              </label>
               <input
-                type="number"
-                step="0.0001"
-                placeholder="Latitude"
-                value={instForm.lat}
-                onChange={(e) => setInstForm({ ...instForm, lat: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              />
-              <input
-                type="number"
-                step="0.0001"
-                placeholder="Longitude"
-                value={instForm.lng}
-                onChange={(e) => setInstForm({ ...instForm, lng: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                required
+                placeholder="e.g., Sector V, Salt Lake, Kolkata"
+                value={instForm.location}
+                onChange={(e) => setInstForm({ ...instForm, location: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
-            <input
-              required
-              placeholder="Contact person & role"
-              value={instForm.contact}
-              onChange={(e) => setInstForm({ ...instForm, contact: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Latitude
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  placeholder="e.g., 22.578"
+                  value={instForm.lat}
+                  onChange={(e) => setInstForm({ ...instForm, lat: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Longitude
+                </label>
+                <input
+                  type="number"
+                  step="0.0001"
+                  placeholder="e.g., 88.429"
+                  value={instForm.lng}
+                  onChange={(e) => setInstForm({ ...instForm, lng: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Contact Person &amp; Role
+              </label>
+              <input
+                required
+                placeholder="e.g., A. Verma (Mess Manager)"
+                value={instForm.contact}
+                onChange={(e) => setInstForm({ ...instForm, contact: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
             <button
               type="submit"
               disabled={busy || !isAdmin}
@@ -346,61 +381,96 @@ export default function AdminDataManager({
             <h2 className="font-display text-base font-bold text-forest-950 dark:text-white">
               Register New NGO / Compost Partner
             </h2>
-            <input
-              required
-              placeholder="Partner NGO name"
-              value={ngoForm.name}
-              onChange={(e) => setNgoForm({ ...ngoForm, name: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-            <div className="grid grid-cols-2 gap-2.5">
-              <select
-                value={ngoForm.type}
-                onChange={(e) => setNgoForm({ ...ngoForm, type: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              >
-                <option>Food Redistribution NGO</option>
-                <option>Volunteer Redistribution Network</option>
-                <option>Community Kitchen Partner</option>
-                <option>SWM 2026 Organic Processing Partner</option>
-              </select>
-              <input
-                type="number"
-                min="5"
-                placeholder="Capacity (kg)"
-                value={ngoForm.capacity_kg}
-                onChange={(e) => setNgoForm({ ...ngoForm, capacity_kg: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              />
-            </div>
-            <input
-              required
-              placeholder="Location"
-              value={ngoForm.location}
-              onChange={(e) => setNgoForm({ ...ngoForm, location: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-            <input
-              required
-              placeholder="Accepted types (comma separated)"
-              value={ngoForm.accepted_types}
-              onChange={(e) => setNgoForm({ ...ngoForm, accepted_types: e.target.value })}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-            <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Partner NGO Name
+              </label>
               <input
                 required
-                placeholder="Phone (+91 00000 00000 — demo)"
-                value={ngoForm.phone}
-                onChange={(e) => setNgoForm({ ...ngoForm, phone: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                placeholder="e.g., Asha Bhojan Kendra"
+                value={ngoForm.name}
+                onChange={(e) => setNgoForm({ ...ngoForm, name: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Partner Type
+                </label>
+                <select
+                  value={ngoForm.type}
+                  onChange={(e) => setNgoForm({ ...ngoForm, type: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option>Food Redistribution NGO</option>
+                  <option>Volunteer Redistribution Network</option>
+                  <option>Community Kitchen Partner</option>
+                  <option>SWM 2026 Organic Processing Partner</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Capacity (kg)
+                </label>
+                <input
+                  type="number"
+                  min="5"
+                  placeholder="e.g., 50"
+                  value={ngoForm.capacity_kg}
+                  onChange={(e) => setNgoForm({ ...ngoForm, capacity_kg: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Location / Address
+              </label>
               <input
-                placeholder="Operating hours"
-                value={ngoForm.operating_hours}
-                onChange={(e) => setNgoForm({ ...ngoForm, operating_hours: e.target.value })}
-                className="rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                required
+                placeholder="e.g., Salt Lake, Kolkata"
+                value={ngoForm.location}
+                onChange={(e) => setNgoForm({ ...ngoForm, location: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Accepted Food Types (comma separated)
+              </label>
+              <input
+                required
+                placeholder="Cooked Meals, Dry Rations"
+                value={ngoForm.accepted_types}
+                onChange={(e) => setNgoForm({ ...ngoForm, accepted_types: e.target.value })}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Contact Phone
+                </label>
+                <input
+                  required
+                  placeholder="+91 00000 00000"
+                  value={ngoForm.phone}
+                  onChange={(e) => setNgoForm({ ...ngoForm, phone: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Operating Hours
+                </label>
+                <input
+                  placeholder="08:00 - 21:00"
+                  value={ngoForm.operating_hours}
+                  onChange={(e) => setNgoForm({ ...ngoForm, operating_hours: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
             </div>
             <button
               type="submit"
