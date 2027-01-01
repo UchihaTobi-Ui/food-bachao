@@ -4,8 +4,8 @@ export const TEAM_INFO = {
   slogan: "Don't Just Manage Food Waste. Predict It, Prevent It and Redistribute Surplus.",
   team: "Torrent",
   roles: [
-    { member: "Bhaskar Yadav", scope: "Frontend & UI/UX, Backend & REST APIs (React + FastAPI)" },
-    { member: "Soham Gupta", scope: "AI/ML Forecasting, Database, NGO Matching & FSSAI Safety" },
+    { member: "Bhaskar Yadav" },
+    { member: "Soham Gupta" },
   ],
 };
 
